@@ -1,0 +1,24 @@
+
+# Python
+venv/
+__pycache__/
+*.py[cod]
+
+# Environment and credentials
+.env
+.env.*
+!.env.example
+secrets.py
+
+# Editor and operating system
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Temporary files and logs
+*.log
+logs/*
+!logs/.gitkeep
+
+# Temporary exports
+*.tmp
