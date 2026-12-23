@@ -1,47 +1,61 @@
 # Automated Data Analytics Pipeline — India EV Sales (2014–2024)
 
 <p>
-  <img src="https://img.shields.io/badge/Python-0B1221?style=flat-square&logo=python&logoColor=22D3EE" alt="Python" />
-  <img src="https://img.shields.io/badge/Pandas-0B1221?style=flat-square&logo=pandas&logoColor=38BDF8" alt="Pandas" />
-  <img src="https://img.shields.io/badge/NumPy-0B1221?style=flat-square&logo=numpy&logoColor=3B82F6" alt="NumPy" />
-  <img src="https://img.shields.io/badge/MySQL-0B1221?style=flat-square&logo=mysql&logoColor=22D3EE" alt="MySQL" />
-  <img src="https://img.shields.io/badge/SQLAlchemy-0B1221?style=flat-square&logo=sqlalchemy&logoColor=8B5CF6" alt="SQLAlchemy" />
-  <img src="https://img.shields.io/badge/Power%20BI-0B1221?style=flat-square&logo=chartdotjs&logoColor=FACC15" alt="Power BI" />
+  <img src="https://img.shields.io/badge/Python-0D1629?style=flat-square&logo=python&logoColor=38BDF8" alt="Python" />
+  <img src="https://img.shields.io/badge/MySQL-0D1629?style=flat-square&logo=mysql&logoColor=3B82F6" alt="MySQL" />
+  <img src="https://img.shields.io/badge/Power%20BI-0D1629?style=flat-square&logo=chartdotjs&logoColor=FACC15" alt="Power BI" />
 </p>
 
 ## Project Overview
 
-An end-to-end data analytics and ETL pipeline analysing **India's electric vehicle (EV) sales from 2014 to 2024**. The workflow extracts raw CSV records, validates and transforms them with Python and Pandas, loads the cleaned dataset into **MySQL** via SQLAlchemy/PyMySQL, executes **8 analytical SQL queries**, and presents insights in a **4-page Power BI dashboard**.
+An end-to-end **data analytics and ETL pipeline** analysing **India's electric vehicle (EV) sales from 2014 to 2024**. The pipeline extracts raw CSV records, runs profiling and validation checks with Python and Pandas, loads the cleaned dataset transactionally into **MySQL** via SQLAlchemy/PyMySQL, executes **8 analytical SQL queries**, and feeds a **4-page Power BI dashboard**.
 
 ## Problem Statement
 
-Raw multi-year EV registration and sales datasets require consistent typing, date parsing, month standardisation, and integrity validation before they can reliably power SQL aggregations or executive dashboards. This project structures that workflow into a repeatable, logged ETL pipeline.
+Raw multi-year EV sales records require consistent typing, date parsing, month standardisation, and integrity validation before they can reliably power SQL reporting or executive dashboards. This project consolidates those stages into a repeatable, logged workflow.
 
-## Key Features
+## Architecture & Pipeline Workflow
 
-- **Automated ETL Script (`src/etl_pipeline.py`)**: Extracts raw data, checks required schema columns, normalises text and month names, maps `Month_Number`, validates types/nulls/non-negative quantities/year-date consistency, writes cleaned CSV output, logs execution to `logs/pipeline.log`, and loads records into MySQL with duplicate-load protection.
-- **Modular Utility Scripts**: Standalone scripts for inspection (`inspect_data.py`), profiling (`profile_data.py`), cleaning (`clean_data.py`), and database loading (`load_to_mysql.py`).
-- **SQL Analytics (`sql/analysis_queries.sql`)**: 8 queries covering overall KPIs, year-wise growth, month-wise trends, state rankings, vehicle category/type breakdowns, year-by-category trends, and zero- vs. positive-sales record counts.
-- **Interactive Power BI Report**: Four pages — *EV Sales Overview*, *State Analysis*, *Vehicle Analysis*, and *Yearly Trends & Insights*.
-- **Secure Credential Prompt**: Uses `getpass` for MySQL password input rather than hardcoding credentials in source code.
+```mermaid
+flowchart LR
+    A[Raw CSV<br/>india_ev_sales.csv<br/>96,845 rows] --> B[Inspect & Profile<br/>inspect_data.py<br/>profile_data.py]
+    B --> C[Transform & Validate<br/>etl_pipeline.py / clean_data.py<br/>types, dates, checks]
+    C --> D[Processed CSV<br/>india_ev_sales_cleaned.csv]
+    C --> E[(MySQL<br/>ev_analytics.ev_sales<br/>chunked transaction)]
+    C --> L[Audit Log<br/>logs/pipeline.log]
+    E --> F[SQL Analytics<br/>8 queries in<br/>analysis_queries.sql]
+    F --> G[Power BI Dashboard<br/>4 analytical pages]
+```
 
-## Dataset Overview
+## Module Breakdown (Verified from Source Code)
+
+| Script / File | Purpose |
+| :--- | :--- |
+| `src/inspect_data.py` | Displays first 5 rows, dataset shape, column names, `df.info()`, missing values, and exact duplicate count. |
+| `src/profile_data.py` | Runs **10 data quality checks**: invalid dates (`%d-%m-%Y`), year-vs-date mismatches, year range, unique months, state count, vehicle categories/types, sales summary stats, negative sales count, and zero sales count. |
+| `src/clean_data.py` | Trims column/text whitespace, converts numeric & datetime types, standardises month names to `Month_Number`, and writes the cleaned CSV. |
+| `src/load_to_mysql.py` | Prompts securely for the MySQL root password (`getpass`), verifies DB connectivity, blocks duplicate loads if `ev_sales` is non-empty, and loads records into MySQL. |
+| `src/etl_pipeline.py` | Consolidated end-to-end runner combining extract, schema check, transform, validation (nulls, negative values, year-date consistency), sorting, CSV export, `logs/pipeline.log` logging, and transactional MySQL loading (`chunksize=1000`, `method="multi"`) with post-load row-count verification. |
+| `sql/analysis_queries.sql` | 8 analytical queries: overall KPI summary, year-wise sales, month-wise trend, state ranking, vehicle category totals, vehicle type totals, year-by-category trends, and zero- vs. positive-sales record counts. |
+| `power bi/India_EV_Sales_Analytics.pbix` | 4-page dashboard: *EV Sales Overview*, *State Analysis*, *Vehicle Analysis*, and *Yearly Trends & Insights*. |
+
+## Dataset Summary
 
 | Attribute | Details |
 | :--- | :--- |
 | Total records | 96,845 |
-| Time period | 2014–2024 |
+| Analysis period | 2014–2024 |
 | Geography | 34 States and Union Territories |
-| Key columns | `Year`, `Month`, `Date`, `Vehicle_Class`, `Vehicle_Category`, `Vehicle_Type`, `State`, `EV_Sales_Quantity` |
-| Data quality checks | Zero missing values, zero exact duplicates, no negative quantities; zero-quantity records retained |
+| Columns | `Year`, `Month`, `Date`, `Vehicle_Class`, `Vehicle_Category`, `Vehicle_Type`, `State`, `EV_Sales_Quantity` (+ derived `Month_Number`) |
+| Documented data quality | Zero missing values, zero exact duplicates, no negative quantities; zero-quantity records retained |
 
-## Tech Stack
+## Technologies Used
 
-- **Language**: Python
-- **Data Processing**: Pandas, NumPy, OpenPyXL
-- **Database & ORM**: MySQL, SQL, SQLAlchemy, PyMySQL
-- **Visualisation**: Power BI, Matplotlib
-- **Tooling**: Git, GitHub, Python `logging`
+- **Language:** Python
+- **Data Processing:** Pandas, NumPy, OpenPyXL
+- **Database & ORM:** MySQL, SQL, SQLAlchemy, PyMySQL
+- **Visualisation:** Power BI, Matplotlib
+- **Engineering & Tooling:** Git, GitHub, Python `logging`, `getpass`, `pathlib`
 
 ## Project Structure
 
@@ -87,14 +101,14 @@ automated-data-analytics-pipeline/
    pip install -r requirements.txt
    ```
 
-## Usage
+## Execution
 
-1. Ensure MySQL is running locally on `127.0.0.1:3306` with an `ev_analytics` database and an `ev_sales` table matching the cleaned CSV schema.
-2. Run the automated end-to-end pipeline:
+1. Ensure MySQL is running locally (`127.0.0.1:3306`) with database `ev_analytics` and an empty `ev_sales` table matching the cleaned CSV schema.
+2. Run the full automated ETL pipeline:
    ```bash
    python src/etl_pipeline.py
    ```
-   Or run individual stages:
+   Or execute individual stages from the repository root:
    ```bash
    python src/inspect_data.py
    python src/profile_data.py
@@ -102,25 +116,20 @@ automated-data-analytics-pipeline/
    python src/load_to_mysql.py
    ```
 3. Enter your MySQL root password when prompted securely via `getpass`.
-4. Open and execute `sql/analysis_queries.sql` in MySQL Workbench.
-5. Open `power bi/India_EV_Sales_Analytics.pbix` in Power BI Desktop to explore the four dashboard pages.
+4. Run `sql/analysis_queries.sql` in MySQL Workbench.
+5. Open `power bi/India_EV_Sales_Analytics.pbix` in Power BI Desktop to explore the dashboard pages.
 
-## Pipeline Outputs
-
-- Cleaned dataset saved to `Data/processed/india_ev_sales_cleaned.csv` (96,845 records).
-- Verified record count loaded into `ev_analytics.ev_sales` with row-count validation inside a transaction (`chunksize=1000`, `method="multi"`).
-- Execution audit trail recorded in `logs/pipeline.log` at runtime.
-
-> *Note: Dashboard screenshots are not yet committed to this repository; open the `.pbix` file in Power BI Desktop to view the visuals.*
+> *No dashboard screenshots are currently committed in this repository; open the `.pbix` file in Power BI Desktop to inspect the visuals.*
 
 ## Limitations & Future Improvements
 
-- **Case-Sensitive Path Mismatch**: Python scripts reference lowercase `data/` while the committed folder is named `Data/`. On Windows this works automatically, but Linux/macOS users should align the casing.
-- **Empty DDL Script**: `sql/create_tables.sql` is currently empty — adding the explicit `CREATE TABLE ev_sales (...)` statement and indexes will make setup fully self-contained.
-- **Hardcoded DB Config**: Host, port, database, and username (`root`) are defined directly in code; moving them to environment variables (`.env`) will improve portability and security.
-- **Dashboard Previews & Tests**: Export PNG screenshots of the four Power BI pages and add `pytest` unit tests for `transform_data()`.
-- **Controlled Refresh**: Extend the loader to support idempotent upsert/replace strategies rather than halting when rows already exist.
+- **Path Casing (Linux/macOS):** Scripts reference lowercase `data/` while the committed folder is named `Data/`. Aligning folder/script casing ensures cross-platform portability.
+- **Relative Working Directory:** `inspect_data.py` and `profile_data.py` read `"data/raw/india_ev_sales.csv"` relative to the current working directory (unlike `etl_pipeline.py`, which resolves paths via `Path(__file__)`).
+- **Empty DDL File:** `sql/create_tables.sql` is currently empty (0 bytes) — adding the explicit `CREATE TABLE ev_sales (...)` definition and indexes will make setup reproducible from scratch.
+- **Environment Configuration:** Move MySQL host, port, database, and username (`root`) into environment variables (`.env`) instead of constants in Python.
+- **Testing & Previews:** Add `pytest` unit tests for `transform_data()` and commit exported PNG previews of the four Power BI dashboard pages.
+- **Idempotent Refresh:** Support controlled upsert/replace reloads instead of halting whenever `ev_sales` already contains rows.
 
 ## Author
 
-**Shaik Rameez** — [GitHub @12205120](https://github.com/12205120)
+**Shaik Rameez** — [GitHub @12205120](https://github.com/12205120) · [LinkedIn](https://www.linkedin.com/in/rameez15)
