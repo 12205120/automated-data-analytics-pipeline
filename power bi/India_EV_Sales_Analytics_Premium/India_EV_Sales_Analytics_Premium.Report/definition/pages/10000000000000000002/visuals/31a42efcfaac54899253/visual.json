@@ -100,23 +100,6 @@
       }
     },
     "objects": {
-      "dataPoint": [
-        {
-          "properties": {
-            "defaultColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#1E2F4D'"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      ],
       "shape": [
         {
           "properties": {
@@ -132,7 +115,7 @@
                 "type": {
                   "expr": {
                     "Literal": {
-                      "Value": "'custom'"
+                      "Value": "'packaged'"
                     }
                   }
                 },
@@ -148,7 +131,7 @@
                     "ResourcePackageItem": {
                       "PackageName": "RegisteredResources",
                       "PackageType": 1,
-                      "ItemName": "india_states_topo.json"
+                      "ItemName": "india_states_topo7395235651286358.json"
                     }
                   }
                 }

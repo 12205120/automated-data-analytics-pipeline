@@ -136,9 +136,17 @@ class TestPowerBiProject(unittest.TestCase):
         for svg in svgs:
             self.assertEqual(ET.parse(svg).getroot().attrib["viewBox"], "0 0 1280 720")
 
-        topo = json.loads((reg / "india_states_topo.json").read_text(encoding="utf-8"))
+        topo_files = sorted(reg.glob("india_states_topo*.json"))
+        self.assertEqual(len(topo_files), 1)
+        topo = json.loads(topo_files[0].read_text(encoding="utf-8"))
         self.assertEqual(list(topo["objects"].keys()), ["states"])
         self.assertEqual(len(topo["objects"]["states"]["geometries"]), 36)
+
+        report = json.loads((RPT_DIR / "definition" / "report.json").read_text(encoding="utf-8"))
+        for pkg in report.get("resourcePackages", []):
+            if pkg.get("type") == "RegisteredResources":
+                for item in pkg.get("items", []):
+                    self.assertTrue((reg / item["path"]).is_file(), f"Missing registered resource: {item['path']}")
 
     def test_tmdl_unique_lineage_tags(self) -> None:
         tags = []

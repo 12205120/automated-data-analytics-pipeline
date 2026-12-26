@@ -23,9 +23,9 @@
   "neutral": "#38BDF8",
   "bad": "#F43F5E",
   "maximum": "#14B8A6",
-  "center": "#1D4ED8",
-  "minimum": "#0F1A2E",
-  "null": "#334155",
+  "center": "#38BDF8",
+  "minimum": "#1E3A5F",
+  "null": "#0B1426",
   "textClasses": {
     "callout": {
       "fontSize": 28,

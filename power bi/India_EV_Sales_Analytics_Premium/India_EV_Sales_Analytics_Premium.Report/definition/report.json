@@ -70,6 +70,11 @@
           "type": "CustomTheme"
         },
         {
+          "name": "india_states_topo7395235651286358.json",
+          "path": "india_states_topo7395235651286358.json",
+          "type": "ShapeMap"
+        },
+        {
           "name": "page1_overview.svg",
           "path": "page1_overview.svg",
           "type": "Image"
@@ -88,11 +93,6 @@
           "name": "page4_trends.svg",
           "path": "page4_trends.svg",
           "type": "Image"
-        },
-        {
-          "name": "india_states_topo.json",
-          "path": "india_states_topo.json",
-          "type": "ShapeMap"
         }
       ]
     }
