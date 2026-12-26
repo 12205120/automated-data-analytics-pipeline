@@ -1,0 +1,290 @@
+// ============================================================================
+// INDIA EV SALES ANALYTICS — VALIDATED DAX MEASURE LIBRARY
+// Table: _Measures (create via Home -> Enter Data -> blank table "_Measures")
+// Every expected baseline value verified via src/validate_metrics.py
+// ============================================================================
+
+// ----------------------------------------------------------------------------
+// DISPLAY FOLDER: 01 Core Sales
+// ----------------------------------------------------------------------------
+
+// Format: #,##0 | Expected (all data): 3,593,811
+Total EV Sales =
+SUM ( Fact_EV_Sales[EV_Sales_Quantity] )
+
+// Format: #,##0 | Expected (complete yrs 2014-2023): 3,450,629
+// Excludes partial 2024 (Jan only) so annual visuals stay apples-to-apples.
+Annual EV Sales =
+CALCULATE (
+    [Total EV Sales],
+    Dim_Date[Is_Complete_Year] = TRUE ()
+)
+
+// Format: #,##0 | Expected avg monthly (121 months): 29,701 | Peak 2023-05: 158,131
+Monthly EV Sales =
+CALCULATE (
+    [Total EV Sales],
+    Dim_Date[Has_Actual_Data] = TRUE ()
+)
+
+// Format: #,##0 | Average monthly sales across active months in context
+Avg Monthly EV Sales =
+DIVIDE (
+    [Total EV Sales],
+    DISTINCTCOUNT ( Fact_EV_Sales[Date] )
+)
+
+// Format: #,##0 | Safe vehicle-category total respecting category context
+Sales by Vehicle Category =
+CALCULATE (
+    [Total EV Sales],
+    KEEPFILTERS ( VALUES ( Dim_Vehicle[Vehicle_Category] ) )
+)
+
+// Format: #,##0 | Safe state total respecting geography context
+Sales by State =
+CALCULATE (
+    [Total EV Sales],
+    KEEPFILTERS ( VALUES ( Dim_Geography[State_Display_Name] ) )
+)
+
+// Format: #,##0.0 | Expected (positive rows only): 255.6
+Avg Sales per Active Record =
+CALCULATE (
+    AVERAGE ( Fact_EV_Sales[EV_Sales_Quantity] ),
+    Fact_EV_Sales[Is_Positive_Sale] = 1
+)
+
+// Format: #,##0 | Expected: 20,584 (e-rickshaw(p), Uttar Pradesh, Aug 2023)
+Peak Single-Record Sales =
+MAX ( Fact_EV_Sales[EV_Sales_Quantity] )
+
+// ----------------------------------------------------------------------------
+// DISPLAY FOLDER: 02 Activity & Coverage
+// ----------------------------------------------------------------------------
+
+// Format: #,##0 | Expected: 96,845
+Total Records =
+COUNTROWS ( Fact_EV_Sales )
+
+// Format: #,##0 | Expected: 14,062 (14.52% of rows)
+Active Sales Records =
+CALCULATE (
+    COUNTROWS ( Fact_EV_Sales ),
+    Fact_EV_Sales[Is_Positive_Sale] = 1
+)
+
+// Format: #,##0 | Expected: 82,783 (85.48% of rows)
+Zero Sales Records =
+CALCULATE (
+    COUNTROWS ( Fact_EV_Sales ),
+    Fact_EV_Sales[Is_Positive_Sale] = 0
+)
+
+// Format: 0.0% | Expected: 85.5%
+Zero Sales % =
+DIVIDE ( [Zero Sales Records], [Total Records] )
+
+// Format: 0 | Expected: 46 (out of 73 total Vehicle_Class entries)
+Active Vehicle Classes =
+CALCULATE (
+    DISTINCTCOUNT ( Fact_EV_Sales[Vehicle_Key] ),
+    Fact_EV_Sales[Is_Positive_Sale] = 1
+)
+
+// Format: 0 | Expected: 34 (Telangana & Lakshadweep absent from source)
+Total States Covered =
+DISTINCTCOUNT ( Fact_EV_Sales[State_Key] )
+
+// Format: 0 | Expected: 11 states > 100,000 lifetime EV sales
+States Above 100K =
+COUNTROWS (
+    FILTER (
+        ALLSELECTED ( Dim_Geography[State_Key] ),
+        [Total EV Sales] > 100000
+    )
+)
+
+// ----------------------------------------------------------------------------
+// DISPLAY FOLDER: 03 Time Intelligence & Safe 2024 YoY
+// ----------------------------------------------------------------------------
+
+// Format: #,##0 | Expected: 102,839
+Jan 2023 EV Sales =
+CALCULATE (
+    [Total EV Sales],
+    REMOVEFILTERS ( Dim_Date ),
+    Dim_Date[Year] = 2023,
+    Dim_Date[Month_Number] = 1
+)
+
+// Format: #,##0 | Expected: 143,182
+Jan 2024 EV Sales =
+CALCULATE (
+    [Total EV Sales],
+    REMOVEFILTERS ( Dim_Date ),
+    Dim_Date[Year] = 2024,
+    Dim_Date[Month_Number] = 1
+)
+
+// Format: +#,##0;-#,##0;0 | Expected: +40,343 (like-for-like units)
+January YoY Growth =
+[Jan 2024 EV Sales] - [Jan 2023 EV Sales]
+
+// Format: +0.0%;-0.0%;0.0% | Expected: +39.2% (+39.23% exact)
+January YoY Growth % =
+DIVIDE (
+    [January YoY Growth],
+    [Jan 2023 EV Sales]
+)
+
+// Format: #,##0 | Complete prior year (returns BLANK for 2014 & partial 2024)
+Prior Complete Year Sales =
+VAR SelectedYr = SELECTEDVALUE ( Dim_Date[Year] )
+RETURN
+IF (
+    NOT ISBLANK ( SelectedYr ) && SelectedYr >= 2015 && SelectedYr <= 2023,
+    CALCULATE (
+        [Total EV Sales],
+        REMOVEFILTERS ( Dim_Date ),
+        Dim_Date[Year] = SelectedYr - 1
+    )
+)
+
+// Format: +0.0%;-0.0%;0.0% | Safe full-year YoY (BLANK on 2014 and 2024!)
+Full-Year YoY Growth % =
+VAR CurrentFull =
+    IF (
+        SELECTEDVALUE ( Dim_Date[Year] ) <= 2023,
+        [Annual EV Sales]
+    )
+VAR PriorFull = [Prior Complete Year Sales]
+RETURN
+DIVIDE ( CurrentFull - PriorFull, PriorFull )
+
+// Format: +0.0%;-0.0%;0.0% | Expected (2014-2023, 9 periods): +104.9%
+CAGR 2014-2023 =
+VAR Sales2014 =
+    CALCULATE (
+        [Total EV Sales],
+        REMOVEFILTERS ( Dim_Date ),
+        Dim_Date[Year] = 2014
+    )
+VAR Sales2023 =
+    CALCULATE (
+        [Total EV Sales],
+        REMOVEFILTERS ( Dim_Date ),
+        Dim_Date[Year] = 2023
+    )
+RETURN
+IF (
+    Sales2014 > 0 && Sales2023 > 0,
+    POWER ( DIVIDE ( Sales2023, Sales2014 ), 1 / 9 ) - 1
+)
+
+// Format: +0.0%;-0.0%;0.0% | Month-over-Month growth on actual months
+MoM Growth % =
+VAR PriorMonth =
+    CALCULATE (
+        [Total EV Sales],
+        DATEADD ( Dim_Date[Date], -1, MONTH )
+    )
+RETURN
+DIVIDE ( [Total EV Sales] - PriorMonth, PriorMonth )
+
+// Format: #,##0 | Rolling 12 months ending at max selected actual date
+Rolling 12M EV Sales =
+CALCULATE (
+    [Total EV Sales],
+    DATESINPERIOD (
+        Dim_Date[Date],
+        MAX ( Fact_EV_Sales[Date] ),
+        -12,
+        MONTH
+    )
+)
+
+// ----------------------------------------------------------------------------
+// DISPLAY FOLDER: 04 Share & Contribution
+// ----------------------------------------------------------------------------
+
+// Format: 0.00% | Overall share of selected universe (core requested measure)
+Sales Contribution Percentage =
+DIVIDE (
+    [Total EV Sales],
+    CALCULATE (
+        [Total EV Sales],
+        ALLSELECTED ( Fact_EV_Sales )
+    )
+)
+
+// Format: 0.00% | Expected: 2W 50.31%, 3W 45.09%, 4W 4.17%, Others 0.24%, Bus 0.20%
+Category Share % =
+DIVIDE (
+    [Total EV Sales],
+    CALCULATE (
+        [Total EV Sales],
+        ALLSELECTED ( Dim_Vehicle )
+    )
+)
+
+// Format: 0.00% | Expected: UP 20.37%, MH 11.17%, KA 8.78%, DL 7.47%, RJ 6.36%
+State Share % =
+DIVIDE (
+    [Total EV Sales],
+    CALCULATE (
+        [Total EV Sales],
+        ALLSELECTED ( Dim_Geography )
+    )
+)
+
+// Format: 0 | Dense state rank descending by Total EV Sales
+State Rank =
+IF (
+    HASONEVALUE ( Dim_Geography[State_Display_Name] ),
+    RANKX (
+        ALLSELECTED ( Dim_Geography[State_Display_Name] ),
+        [Total EV Sales],
+        ,
+        DESC,
+        DENSE
+    )
+)
+
+// Format: 0.0% | Expected: 54.2% (54.15% exact)
+Top 5 States Share % =
+VAR Top5Sales =
+    SUMX (
+        TOPN ( 5, ALLSELECTED ( Dim_Geography[State_Display_Name] ), [Total EV Sales], DESC ),
+        [Total EV Sales]
+    )
+RETURN
+DIVIDE (
+    Top5Sales,
+    CALCULATE ( [Total EV Sales], ALLSELECTED ( Dim_Geography ) )
+)
+
+// ----------------------------------------------------------------------------
+// DISPLAY FOLDER: 05 Dynamic UI & Formatting Helpers
+// ----------------------------------------------------------------------------
+
+Leading State Label =
+VAR TopState =
+    TOPN ( 1, ALLSELECTED ( Dim_Geography[State_Display_Name] ), [Total EV Sales], DESC )
+RETURN
+COALESCE ( MAXX ( TopState, Dim_Geography[State_Display_Name] ), "—" )
+
+Leading Category Label =
+VAR TopCat =
+    TOPN ( 1, ALLSELECTED ( Dim_Vehicle[Vehicle_Category] ), [Total EV Sales], DESC )
+RETURN
+COALESCE ( MAXX ( TopCat, Dim_Vehicle[Vehicle_Category] ), "—" )
+
+Jan YoY Color =
+IF ( [January YoY Growth] >= 0, "#14B8A6", "#F43F5E" )
+
+Period Subtitle =
+"Complete Years: 2014–2023 (120 mo)  |  Partial Period: Jan 2024 shown separately  |  Source: Cleaned CSV (96,845 rows)"
+
+Partial 2024 Notice =
+"Jan 2024 only (1 of 12 months) — excluded from annual totals & full-year YoY"

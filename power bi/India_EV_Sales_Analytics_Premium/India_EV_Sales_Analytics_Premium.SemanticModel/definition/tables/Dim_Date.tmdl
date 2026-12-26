@@ -1,0 +1,143 @@
+table Dim_Date
+	lineageTag: 0f2e4cf2-8b92-5808-bbed-94a4754bd82a
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: e244d0bc-756c-5e11-8976-d0a4cc0340d2
+		summarizeBy: none
+		sourceColumn: Date
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 69ee12ed-0077-50cb-bed8-e3046abf8c18
+		summarizeBy: none
+		sourceColumn: Year
+
+	column Month_Number
+		dataType: int64
+		formatString: 0
+		lineageTag: 28c3ca03-a866-50bd-9f0f-b7991e45077a
+		summarizeBy: none
+		sourceColumn: Month_Number
+
+	column Month_Short
+		dataType: string
+		lineageTag: 546d9e88-c96b-57b2-b727-f2f555ce44a1
+		summarizeBy: none
+		sourceColumn: Month_Short
+		sortByColumn: Month_Number
+
+	column Month_Name
+		dataType: string
+		lineageTag: ccd58171-2507-5a11-9567-cd9701df90d6
+		summarizeBy: none
+		sourceColumn: Month_Name
+		sortByColumn: Month_Number
+
+	column Quarter_Number
+		dataType: int64
+		formatString: 0
+		lineageTag: cd9e8090-30e6-52e4-85c6-78cc2186e036
+		summarizeBy: none
+		sourceColumn: Quarter_Number
+
+	column Quarter
+		dataType: string
+		lineageTag: 50584d99-f089-5349-93e8-8f234f371bbe
+		summarizeBy: none
+		sourceColumn: Quarter
+
+	column Year_Month
+		dataType: string
+		lineageTag: cd4e8b7c-62fa-5f89-af16-312c6dd74622
+		summarizeBy: none
+		sourceColumn: Year_Month
+		sortByColumn: Year_Month_Sort
+
+	column Year_Month_Sort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 597c92a3-86c9-565c-9507-c257f5433e4c
+		summarizeBy: none
+		sourceColumn: Year_Month_Sort
+
+	column Is_Complete_Year
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 6b78bb89-c16e-5cfe-86f8-19714d7caffa
+		summarizeBy: none
+		sourceColumn: Is_Complete_Year
+
+	column Year_Type
+		dataType: string
+		lineageTag: 4608eb4c-8ad5-5491-9bc2-371daa27a826
+		summarizeBy: none
+		sourceColumn: Year_Type
+
+	column Has_Actual_Data
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 54a9638d-d954-552e-ab1f-58f632d855ce
+		summarizeBy: none
+		sourceColumn: Has_Actual_Data
+
+	column Is_January
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 517dee28-7a66-58d7-a904-16f77f2f7c0c
+		summarizeBy: none
+		sourceColumn: Is_January
+
+	column Fiscal_Year_Start
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 384ac17c-c836-5b70-9298-6bc964adcb93
+		summarizeBy: none
+		sourceColumn: Fiscal_Year_Start
+
+	column Fiscal_Year_IN
+		dataType: string
+		lineageTag: 116d3984-deca-5084-9165-8270e972ad14
+		summarizeBy: none
+		sourceColumn: Fiscal_Year_IN
+
+	partition Dim_Date = m
+		mode: import
+		source =
+			let
+			    StartDate     = #date(2014, 1, 1),
+			    EndDate       = #date(2024, 12, 31),
+			    MaxActualDate = #date(2024, 1, 31),
+			    DayCount      = Duration.Days(EndDate - StartDate) + 1,
+			    DateList      = List.Dates(StartDate, DayCount, #duration(1, 0, 0, 0)),
+			    BaseTable     = Table.FromList(DateList, Splitter.SplitByNothing(), {"Date"}, null, ExtraValues.Error),
+			    TypedDate     = Table.TransformColumnTypes(BaseTable, {{"Date", type date}}),
+
+			    AddYear       = Table.AddColumn(TypedDate, "Year", each Date.Year([Date]), Int64.Type),
+			    AddMonthNum   = Table.AddColumn(AddYear, "Month_Number", each Date.Month([Date]), Int64.Type),
+			    AddMonthShort = Table.AddColumn(AddMonthNum, "Month_Short", each Date.ToText([Date], "MMM", "en-US"), type text),
+			    AddMonthName  = Table.AddColumn(AddMonthShort, "Month_Name", each Date.ToText([Date], "MMMM", "en-US"), type text),
+			    AddQuarterNum = Table.AddColumn(AddMonthName, "Quarter_Number", each Date.QuarterOfYear([Date]), Int64.Type),
+			    AddQuarter    = Table.AddColumn(AddQuarterNum, "Quarter", each "Q" & Text.From([Quarter_Number]), type text),
+			    AddYearMonth  = Table.AddColumn(AddQuarter, "Year_Month", each Date.ToText([Date], "MMM yyyy", "en-US"), type text),
+			    AddYMSort     = Table.AddColumn(AddYearMonth, "Year_Month_Sort", each [Year] * 100 + [Month_Number], Int64.Type),
+			    AddCompleteYr = Table.AddColumn(AddYMSort, "Is_Complete_Year", each [Year] >= 2014 and [Year] <= 2023, type logical),
+			    AddPeriodType = Table.AddColumn(AddCompleteYr, "Year_Type", each if [Year] <= 2023 then "Complete Year" else "Partial Year (Jan Only)", type text),
+			    AddHasData    = Table.AddColumn(AddPeriodType, "Has_Actual_Data", each [Date] <= MaxActualDate, type logical),
+			    AddIsJan      = Table.AddColumn(AddHasData, "Is_January", each [Month_Number] = 1, type logical),
+			    AddFYStart    = Table.AddColumn(AddIsJan, "Fiscal_Year_Start", each if [Month_Number] >= 4 then [Year] else [Year] - 1, Int64.Type),
+			    AddFiscalFY   = Table.AddColumn(
+			        AddFYStart,
+			        "Fiscal_Year_IN",
+			        each "FY " & Text.From([Fiscal_Year_Start]) & "-" & Text.End(Text.From([Fiscal_Year_Start] + 1), 2),
+			        type text
+			    )
+			in
+			    AddFiscalFY

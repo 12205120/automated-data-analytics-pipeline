@@ -1,0 +1,75 @@
+table Fact_EV_Sales
+	lineageTag: def2abcd-9e30-5fff-8813-cbec9412dede
+
+	column Date
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 2471c71e-3f42-596f-b97f-cdbd15007ff4
+		summarizeBy: none
+		sourceColumn: Date
+		annotation UnderlyingDateTimeDataType = Date
+
+	column State_Key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1c6d9797-864f-550a-8b9d-882b7a7e298e
+		summarizeBy: none
+		sourceColumn: State_Key
+
+	column Vehicle_Key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 639167a4-4d9d-5d4a-94e0-9485e2c02f5a
+		summarizeBy: none
+		sourceColumn: Vehicle_Key
+
+	column EV_Sales_Quantity
+		dataType: int64
+		isHidden
+		formatString: #,##0
+		lineageTag: edc01992-508b-52de-a171-8e55f0a22830
+		summarizeBy: sum
+		sourceColumn: EV_Sales_Quantity
+
+	column Is_Positive_Sale
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 351b959e-af69-5cc3-ac63-151ab4744334
+		summarizeBy: sum
+		sourceColumn: Is_Positive_Sale
+
+	partition Fact_EV_Sales = m
+		mode: import
+		source =
+			let
+			    Source      = stg_ev_sales,
+
+			    JoinGeo     = Table.NestedJoin(Source, {"State"}, Dim_Geography, {"State_Raw"}, "Geo", JoinKind.LeftOuter),
+			    ExpandGeo   = Table.ExpandTableColumn(JoinGeo, "Geo", {"State_Key"}, {"State_Key"}),
+
+			    JoinVeh     = Table.NestedJoin(ExpandGeo, {"Vehicle_Category", "Vehicle_Type", "Vehicle_Class"}, Dim_Vehicle, {"Vehicle_Category", "Vehicle_Type_Raw", "Vehicle_Class_Raw"}, "Veh", JoinKind.LeftOuter),
+			    ExpandVeh   = Table.ExpandTableColumn(JoinVeh, "Veh", {"Vehicle_Key"}, {"Vehicle_Key"}),
+
+			    AddPositive = Table.AddColumn(ExpandVeh, "Is_Positive_Sale", each if [EV_Sales_Quantity] > 0 then 1 else 0, Int64.Type),
+
+			    FactColumns = Table.SelectColumns(
+			        AddPositive,
+			        {"Date", "State_Key", "Vehicle_Key", "EV_Sales_Quantity", "Is_Positive_Sale"}
+			    ),
+
+			    TypedFact   = Table.TransformColumnTypes(
+			        FactColumns,
+			        {
+			            {"Date",              type date},
+			            {"State_Key",         Int64.Type},
+			            {"Vehicle_Key",       Int64.Type},
+			            {"EV_Sales_Quantity", Int64.Type},
+			            {"Is_Positive_Sale",  Int64.Type}
+			        }
+			    )
+			in
+			    TypedFact

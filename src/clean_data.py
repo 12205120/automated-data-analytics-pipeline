@@ -8,9 +8,9 @@ from pathlib import Path
 
 project_folder = Path(__file__).resolve().parent.parent
 
-raw_file = project_folder / "data" / "raw" / "india_ev_sales.csv"
+raw_file = project_folder / "Data" / "raw" / "india_ev_sales.csv"
 
-processed_folder = project_folder / "data" / "processed"
+processed_folder = project_folder / "Data" / "processed"
 processed_folder.mkdir(parents=True, exist_ok=True)
 
 output_file = processed_folder / "india_ev_sales_cleaned.csv"

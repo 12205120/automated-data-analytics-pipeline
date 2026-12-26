@@ -15,7 +15,7 @@ project_folder = Path(__file__).resolve().parent.parent
 
 cleaned_file = (
     project_folder
-    / "data"
+    / "Data"
     / "processed"
     / "india_ev_sales_cleaned.csv"
 )
