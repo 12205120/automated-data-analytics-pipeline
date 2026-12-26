@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "9abee6aa53275372ac68",
   "position": {
     "x": 720,
@@ -33,24 +33,6 @@
             }
           ]
         },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "Total EV Sales"
-                }
-              },
-              "queryRef": "_Measures.Total EV Sales",
-              "nativeQueryRef": "Total EV Sales"
-            }
-          ]
-        },
         "Tooltips": {
           "projections": [
             {
@@ -66,6 +48,24 @@
               },
               "queryRef": "_Measures.Sales Contribution Percentage",
               "nativeQueryRef": "Sales Contribution Percentage"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Total EV Sales"
+                }
+              },
+              "queryRef": "_Measures.Total EV Sales",
+              "nativeQueryRef": "Total EV Sales"
             }
           ]
         }
@@ -85,8 +85,7 @@
             },
             "direction": "Descending"
           }
-        ],
-        "isDefaultSort": false
+        ]
       }
     },
     "objects": {
@@ -155,13 +154,6 @@
                       "Value": "'#F1F5F9'"
                     }
                   }
-                }
-              }
-            },
-            "fontFamily": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Segoe UI Semibold', wf_segoe-ui_semibold, sans-serif"
                 }
               }
             }

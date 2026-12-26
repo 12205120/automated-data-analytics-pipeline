@@ -176,7 +176,8 @@ table _Measures
 	partition _Measures = m
 		mode: import
 		source =
-			let
-				Source = #table(type table [Placeholder = text], {})
-			in
-				Source
+				let
+					Source = #table(type table [Placeholder = text], {})
+				in
+					Source
+

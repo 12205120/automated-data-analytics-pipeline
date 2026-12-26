@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "55fa55a50f1556389145",
   "position": {
     "x": 154,
@@ -13,25 +13,6 @@
     "visualType": "treemap",
     "query": {
       "queryState": {
-        "Group": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Dim_Vehicle"
-                    }
-                  },
-                  "Property": "Vehicle_Category"
-                }
-              },
-              "queryRef": "Dim_Vehicle.Vehicle_Category",
-              "nativeQueryRef": "Vehicle_Category",
-              "active": true
-            }
-          ]
-        },
         "Details": {
           "projections": [
             {
@@ -51,21 +32,22 @@
             }
           ]
         },
-        "Values": {
+        "Group": {
           "projections": [
             {
               "field": {
-                "Measure": {
+                "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "_Measures"
+                      "Entity": "Dim_Vehicle"
                     }
                   },
-                  "Property": "Total EV Sales"
+                  "Property": "Vehicle_Category"
                 }
               },
-              "queryRef": "_Measures.Total EV Sales",
-              "nativeQueryRef": "Total EV Sales"
+              "queryRef": "Dim_Vehicle.Vehicle_Category",
+              "nativeQueryRef": "Vehicle_Category",
+              "active": true
             }
           ]
         },
@@ -98,6 +80,24 @@
               },
               "queryRef": "_Measures.Active Vehicle Classes",
               "nativeQueryRef": "Active Vehicle Classes"
+            }
+          ]
+        },
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Total EV Sales"
+                }
+              },
+              "queryRef": "_Measures.Total EV Sales",
+              "nativeQueryRef": "Total EV Sales"
             }
           ]
         }
@@ -136,13 +136,6 @@
                       "Value": "'#F1F5F9'"
                     }
                   }
-                }
-              }
-            },
-            "fontFamily": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Segoe UI Semibold', wf_segoe-ui_semibold, sans-serif"
                 }
               }
             }
