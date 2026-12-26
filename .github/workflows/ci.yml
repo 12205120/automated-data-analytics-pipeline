@@ -1,0 +1,32 @@
+name: CI Validation
+
+on:
+  push:
+    branches: [main, feat/premium-powerbi-redesign]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: pip install --upgrade pip && pip install pandas numpy
+
+      - name: Compile-check Python modules
+        run: python -m py_compile src/*.py tests/test_pipeline.py
+
+      - name: Run automated data, SQL, and PBIP validation tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Run read-only metric reconciliation script
+        run: python src/validate_metrics.py

@@ -1,71 +1,54 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
   <defs>
-    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#060B16"/>
       <stop offset="55%" stop-color="#081020"/>
       <stop offset="100%" stop-color="#0B1528"/>
     </linearGradient>
-    <radialGradient id="glowBlue" cx="18%" cy="6%" r="42%">
+    <radialGradient id="g1" cx="20%" cy="6%" r="42%">
       <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.14"/>
       <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="glowTeal" cx="92%" cy="92%" r="38%">
+    <radialGradient id="g2" cx="90%" cy="90%" r="40%">
       <stop offset="0%" stop-color="#14B8A6" stop-opacity="0.12"/>
       <stop offset="100%" stop-color="#14B8A6" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="accentLine" x1="0" y1="0" x2="1" y2="0">
+    <linearGradient id="hl" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0%" stop-color="#38BDF8"/>
-      <stop offset="60%" stop-color="#14B8A6"/>
+      <stop offset="65%" stop-color="#14B8A6"/>
       <stop offset="100%" stop-color="#14B8A6" stop-opacity="0"/>
     </linearGradient>
   </defs>
-
-  <!-- Canvas -->
-  <rect width="1920" height="1080" fill="url(#bgGrad)"/>
-  <rect width="1920" height="1080" fill="url(#glowBlue)"/>
-  <rect width="1920" height="1080" fill="url(#glowTeal)"/>
-
-  <!-- Left Navigation Rail (0..200) -->
-  <rect x="0" y="0" width="200" height="1080" fill="#0B1324"/>
-  <line x1="200" y1="0" x2="200" y2="1080" stroke="#1E2F4D" stroke-width="1"/>
-  <!-- Brand Mark Slot -->
-  <rect x="20" y="24" width="38" height="38" rx="10" fill="#102542" stroke="#38BDF8" stroke-width="1.2"/>
-  <path d="M41 31 L31 45 H38 L37 55 L47 41 H40 Z" fill="#38BDF8"/>
-  <text x="68" y="40" font-family="Segoe UI Semibold, sans-serif" font-size="14" fill="#F1F5F9">INDIA EV</text>
-  <text x="68" y="57" font-family="Segoe UI, sans-serif" font-size="11" fill="#38BDF8">ANALYTICS</text>
-  <line x1="20" y1="84" x2="180" y2="84" stroke="#1E2F4D" stroke-width="1"/>
-  <!-- Active Nav Indicator (Page 1) -->
-  <rect x="12" y="108" width="176" height="44" rx="8" fill="#15243F" stroke="#1E3A5F" stroke-width="1"/>
-  <rect x="12" y="116" width="4" height="28" rx="2" fill="#38BDF8"/>
-  <!-- Rail Footer -->
-  <line x1="20" y1="988" x2="180" y2="988" stroke="#1E2F4D" stroke-width="1"/>
-  <text x="20" y="1014" font-family="Segoe UI Semibold, sans-serif" font-size="10" fill="#94A3B8">DATA COVERAGE</text>
-  <text x="20" y="1032" font-family="Segoe UI, sans-serif" font-size="10" fill="#64748B">Full Yrs: 2014–2023</text>
-  <text x="20" y="1048" font-family="Segoe UI, sans-serif" font-size="10" fill="#14B8A6">Partial: Jan 2024</text>
-  <text x="20" y="1064" font-family="Segoe UI, sans-serif" font-size="9" fill="#475569">96,845 records | CSV</text>
-
-  <!-- Header Strip -->
-  <line x1="224" y1="96" x2="1896" y2="96" stroke="url(#accentLine)" stroke-width="1.5"/>
-
-  <!-- KPI Row Slots (y=114, h=124, 5 cards across 1672px) -->
-  <rect x="224"  y="114" width="321" height="124" rx="10" fill="#0F1A2E" stroke="#1E2F4D" stroke-width="1"/>
-  <rect x="561"  y="114" width="321" height="124" rx="10" fill="#0F1A2E" stroke="#1E2F4D" stroke-width="1"/>
-  <rect x="898"  y="114" width="321" height="124" rx="10" fill="#0F1A2E" stroke="#1E2F4D" stroke-width="1"/>
-  <rect x="1235" y="114" width="321" height="124" rx="10" fill="#0F1A2E" stroke="#1E2F4D" stroke-width="1"/>
-  <rect x="1572" y="114" width="324" height="124" rx="10" fill="#0E2133" stroke="#14B8A6" stroke-opacity="0.55" stroke-width="1"/>
-
-  <!-- Top Accent Strips on KPI Cards -->
-  <rect x="224"  y="114" width="321" height="3" rx="1.5" fill="#38BDF8"/>
-  <rect x="561"  y="114" width="321" height="3" rx="1.5" fill="#0EA5E9"/>
-  <rect x="898"  y="114" width="321" height="3" rx="1.5" fill="#6366F1"/>
-  <rect x="1235" y="114" width="321" height="3" rx="1.5" fill="#A78BFA"/>
-  <rect x="1572" y="114" width="324" height="3" rx="1.5" fill="#14B8A6"/>
-
-  <!-- Main Row (y=256, h=408) -->
-  <rect x="224"  y="256" width="1080" height="408" rx="10" fill="#0F1A2E" stroke="#1E2F4D" stroke-width="1"/>
-  <rect x="1320" y="256" width="576"  height="408" rx="10" fill="#0F1A2E" stroke="#1E2F4D" stroke-width="1"/>
-
-  <!-- Bottom Row (y=680, h=376) -->
-  <rect x="224"  y="680" width="828" height="376" rx="10" fill="#0F1A2E" stroke="#1E2F4D" stroke-width="1"/>
-  <rect x="1068" y="680" width="828" height="376" rx="10" fill="#0F1A2E" stroke="#1E2F4D" stroke-width="1"/>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <rect width="1280" height="720" fill="url(#g1)"/>
+  <rect width="1280" height="720" fill="url(#g2)"/>
+  <rect x="0" y="0" width="136" height="720" fill="#0B1324"/>
+  <line x1="136" y1="0" x2="136" y2="720" stroke="#1E2F4D" stroke-width="1"/>
+  <rect x="12" y="16" width="30" height="30" rx="8" fill="#102542" stroke="#38BDF8" stroke-width="1.2"/>
+  <path d="M29 21 L21 32 H26.5 L25.5 40 L33.5 29 H28 Z" fill="#38BDF8"/>
+  <text x="48" y="29" font-family="Segoe UI Semibold, sans-serif" font-size="11" fill="#F1F5F9">INDIA EV</text>
+  <text x="48" y="42" font-family="Segoe UI, sans-serif" font-size="8.5" fill="#38BDF8">ANALYTICS</text>
+  <line x1="12" y1="74" x2="124" y2="74" stroke="#1E2F4D" stroke-width="1"/>
+  <rect x="8" y="92" width="120" height="34" rx="6" fill="#15243F" stroke="#1E3A5F" stroke-width="1"/>
+  <rect x="8" y="98" width="3.5" height="22" rx="1.75" fill="#38BDF8"/>
+  <line x1="12" y1="636" x2="124" y2="636" stroke="#1E2F4D" stroke-width="1"/>
+  <text x="12" y="654" font-family="Segoe UI, sans-serif" font-size="8.5" fill="#94A3B8">DATA COVERAGE</text>
+  <text x="12" y="668" font-family="Segoe UI, sans-serif" font-size="8.5" fill="#64748B">Full: 2014–2023</text>
+  <text x="12" y="682" font-family="Segoe UI, sans-serif" font-size="8.5" fill="#14B8A6">Partial: Jan 2024</text>
+  <text x="12" y="696" font-family="Segoe UI, sans-serif" font-size="8.5" fill="#475569">96,845 rows | CSV</text>
+  <line x1="148" y1="80" x2="1268" y2="80" stroke="url(#hl)" stroke-width="1.5"/>
+  <rect x="148" y="88" width="214" height="80" rx="8" fill="#0F1A2E" stroke="#1E2F4D" stroke-width="1"/>
+  <rect x="374" y="88" width="214" height="80" rx="8" fill="#0F1A2E" stroke="#1E2F4D" stroke-width="1"/>
+  <rect x="600" y="88" width="214" height="80" rx="8" fill="#0F1A2E" stroke="#1E2F4D" stroke-width="1"/>
+  <rect x="826" y="88" width="214" height="80" rx="8" fill="#0F1A2E" stroke="#1E2F4D" stroke-width="1"/>
+  <rect x="1052" y="88" width="216" height="80" rx="8" fill="#0E2133" stroke="#14B8A6" stroke-width="1"/>
+  <rect x="148" y="178" width="712" height="256" rx="8" fill="#0F1A2E" stroke="#1E2F4D" stroke-width="1"/>
+  <rect x="872" y="178" width="396" height="256" rx="8" fill="#0F1A2E" stroke="#1E2F4D" stroke-width="1"/>
+  <rect x="148" y="444" width="554" height="262" rx="8" fill="#0F1A2E" stroke="#1E2F4D" stroke-width="1"/>
+  <rect x="714" y="444" width="554" height="262" rx="8" fill="#0F1A2E" stroke="#1E2F4D" stroke-width="1"/>
+  <rect x="148" y="88" width="214" height="3" rx="1.5" fill="#38BDF8"/>
+  <rect x="374" y="88" width="214" height="3" rx="1.5" fill="#0EA5E9"/>
+  <rect x="600" y="88" width="214" height="3" rx="1.5" fill="#6366F1"/>
+  <rect x="826" y="88" width="214" height="3" rx="1.5" fill="#A78BFA"/>
+  <rect x="1052" y="88" width="216" height="3" rx="1.5" fill="#14B8A6"/>
 </svg>
