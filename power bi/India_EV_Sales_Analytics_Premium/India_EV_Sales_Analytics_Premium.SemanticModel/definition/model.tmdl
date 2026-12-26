@@ -10,6 +10,8 @@ annotation __PBI_TimeIntelligenceEnabled = 0
 
 annotation PBI_QueryOrder = ["p_SourceMode","p_CsvFilePath","p_MySqlServer","p_MySqlDatabase","stg_ev_sales","Dim_Date","Dim_Geography","Dim_Vehicle","Fact_EV_Sales","_Measures"]
 
+annotation PBI_ProTooling = ["DevMode"]
+
 ref table Dim_Date
 ref table Dim_Geography
 ref table Dim_Vehicle
@@ -17,3 +19,4 @@ ref table Fact_EV_Sales
 ref table _Measures
 
 ref cultureInfo en-US
+
