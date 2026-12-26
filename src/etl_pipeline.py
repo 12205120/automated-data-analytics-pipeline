@@ -13,9 +13,9 @@ from sqlalchemy.engine import URL
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-RAW_FILE = BASE_DIR / "data" / "raw" / "india_ev_sales.csv"
+RAW_FILE = BASE_DIR / "Data" / "raw" / "india_ev_sales.csv"
 
-PROCESSED_DIR = BASE_DIR / "data" / "processed"
+PROCESSED_DIR = BASE_DIR / "Data" / "processed"
 PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
 
 LOG_DIR = BASE_DIR / "logs"

@@ -1,8 +1,11 @@
 
 import pandas as pd
+from pathlib import Path
 
-# 1. Load the raw dataset
-df = pd.read_csv("data/raw/india_ev_sales.csv")
+# 1. Load the raw dataset relative to repository root
+project_folder = Path(__file__).resolve().parent.parent
+raw_file = project_folder / "Data" / "raw" / "india_ev_sales.csv"
+df = pd.read_csv(raw_file)
 
 print("========== DATA QUALITY REPORT ==========")
 

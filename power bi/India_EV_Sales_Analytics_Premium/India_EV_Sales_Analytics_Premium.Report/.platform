@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "India_EV_Sales_Analytics_Premium"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "dfb830c0-290f-56fb-82d5-e3dd7bdb21ec"
+  }
+}

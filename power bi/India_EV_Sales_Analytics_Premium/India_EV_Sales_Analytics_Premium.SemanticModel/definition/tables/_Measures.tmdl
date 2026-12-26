@@ -1,0 +1,182 @@
+table _Measures
+	lineageTag: bb12241c-9cc3-54b7-a271-d8f464a6fc3a
+
+	measure 'Total EV Sales' = SUM ( Fact_EV_Sales[EV_Sales_Quantity] )
+		formatString: #,##0
+		displayFolder: 01 Core Sales
+		lineageTag: da763b16-3322-5b82-863c-5865049e4ece
+
+	measure 'Annual EV Sales' = CALCULATE ( [Total EV Sales], Dim_Date[Is_Complete_Year] = TRUE () )
+		formatString: #,##0
+		displayFolder: 01 Core Sales
+		lineageTag: ca4b4e46-22ea-55e0-a319-88f67c29a387
+
+	measure 'Monthly EV Sales' = CALCULATE ( [Total EV Sales], Dim_Date[Has_Actual_Data] = TRUE () )
+		formatString: #,##0
+		displayFolder: 01 Core Sales
+		lineageTag: 50ae7390-fe15-5eff-9aa2-402b6de543cd
+
+	measure 'Avg Monthly EV Sales' = DIVIDE ( [Total EV Sales], DISTINCTCOUNT ( Fact_EV_Sales[Date] ) )
+		formatString: #,##0
+		displayFolder: 01 Core Sales
+		lineageTag: f139f291-20c8-5bd5-b027-84634057a3d8
+
+	measure 'Sales by Vehicle Category' = CALCULATE ( [Total EV Sales], KEEPFILTERS ( VALUES ( Dim_Vehicle[Vehicle_Category] ) ) )
+		formatString: #,##0
+		displayFolder: 01 Core Sales
+		lineageTag: 055b35c3-afff-5d3f-9c2d-7c8158ca51f2
+
+	measure 'Sales by State' = CALCULATE ( [Total EV Sales], KEEPFILTERS ( VALUES ( Dim_Geography[State_Display_Name] ) ) )
+		formatString: #,##0
+		displayFolder: 01 Core Sales
+		lineageTag: d62b9fe7-6f9c-56c3-a6e4-91cef4dd03e6
+
+	measure 'Avg Sales per Active Record' = CALCULATE ( AVERAGE ( Fact_EV_Sales[EV_Sales_Quantity] ), Fact_EV_Sales[Is_Positive_Sale] = 1 )
+		formatString: #,##0.0
+		displayFolder: 01 Core Sales
+		lineageTag: 817ee8b5-4f01-5b92-b65f-b99e6c32f5b3
+
+	measure 'Peak Single-Record Sales' = MAX ( Fact_EV_Sales[EV_Sales_Quantity] )
+		formatString: #,##0
+		displayFolder: 01 Core Sales
+		lineageTag: 6bbb02f4-426e-5669-be90-d67de4d71e2b
+
+	measure 'Total Records' = COUNTROWS ( Fact_EV_Sales )
+		formatString: #,##0
+		displayFolder: 02 Activity & Coverage
+		lineageTag: c496ef08-d84a-57ca-8aae-c82387d86474
+
+	measure 'Active Sales Records' = CALCULATE ( COUNTROWS ( Fact_EV_Sales ), Fact_EV_Sales[Is_Positive_Sale] = 1 )
+		formatString: #,##0
+		displayFolder: 02 Activity & Coverage
+		lineageTag: a564831d-957c-5418-9366-6019d3b86bf9
+
+	measure 'Zero Sales Records' = CALCULATE ( COUNTROWS ( Fact_EV_Sales ), Fact_EV_Sales[Is_Positive_Sale] = 0 )
+		formatString: #,##0
+		displayFolder: 02 Activity & Coverage
+		lineageTag: 6e92ab9e-4f27-54f9-8ac7-c59241fcb821
+
+	measure 'Zero Sales %' = DIVIDE ( [Zero Sales Records], [Total Records] )
+		formatString: 0.0%
+		displayFolder: 02 Activity & Coverage
+		lineageTag: 4e0b1152-1c1b-5e7e-a33c-0a526af2b038
+
+	measure 'Active Vehicle Classes' = CALCULATE ( DISTINCTCOUNT ( Fact_EV_Sales[Vehicle_Key] ), Fact_EV_Sales[Is_Positive_Sale] = 1 )
+		formatString: 0
+		displayFolder: 02 Activity & Coverage
+		lineageTag: 612a4fc0-9052-53f8-af05-3e4adc1aa814
+
+	measure 'Total States Covered' = DISTINCTCOUNT ( Fact_EV_Sales[State_Key] )
+		formatString: 0
+		displayFolder: 02 Activity & Coverage
+		lineageTag: 500fedef-ae76-5146-9234-0027f8672dd2
+
+	measure 'States Above 100K' = COUNTROWS ( FILTER ( ALLSELECTED ( Dim_Geography[State_Key] ), [Total EV Sales] > 100000 ) )
+		formatString: 0
+		displayFolder: 02 Activity & Coverage
+		lineageTag: 305310b9-c261-55a8-99b2-a8149567245b
+
+	measure 'Jan 2023 EV Sales' = CALCULATE ( [Total EV Sales], REMOVEFILTERS ( Dim_Date ), Dim_Date[Year] = 2023, Dim_Date[Month_Number] = 1 )
+		formatString: #,##0
+		displayFolder: 03 Time & Growth
+		lineageTag: 734eaf89-63bc-57b6-8beb-b0967cbcc00c
+
+	measure 'Jan 2024 EV Sales' = CALCULATE ( [Total EV Sales], REMOVEFILTERS ( Dim_Date ), Dim_Date[Year] = 2024, Dim_Date[Month_Number] = 1 )
+		formatString: #,##0
+		displayFolder: 03 Time & Growth
+		lineageTag: d6f888a9-1d6e-5b11-833f-a9b57edcd3ea
+
+	measure 'January YoY Growth' = [Jan 2024 EV Sales] - [Jan 2023 EV Sales]
+		formatString: +#,##0;-#,##0;0
+		displayFolder: 03 Time & Growth
+		lineageTag: c8e3ddd6-8a62-5180-95ac-513fd5e77367
+
+	measure 'January YoY Growth %' = DIVIDE ( [January YoY Growth], [Jan 2023 EV Sales] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 03 Time & Growth
+		lineageTag: 4eac4c44-6f17-525f-9d7e-d63927dca5d1
+
+	measure 'Prior Complete Year Sales' = VAR SelectedYr = SELECTEDVALUE ( Dim_Date[Year] ) RETURN IF ( NOT ISBLANK ( SelectedYr ) && SelectedYr >= 2015 && SelectedYr <= 2023, CALCULATE ( [Total EV Sales], REMOVEFILTERS ( Dim_Date ), Dim_Date[Year] = SelectedYr - 1 ) )
+		formatString: #,##0
+		displayFolder: 03 Time & Growth
+		lineageTag: 30c167f8-57bd-5831-84c5-466403fb1fb8
+
+	measure 'Full-Year YoY Growth %' = VAR CurrentFull = IF ( SELECTEDVALUE ( Dim_Date[Year] ) <= 2023, [Annual EV Sales] ) VAR PriorFull = [Prior Complete Year Sales] RETURN DIVIDE ( CurrentFull - PriorFull, PriorFull )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 03 Time & Growth
+		lineageTag: 7dc6b2ac-b5e0-5bab-806c-61d35aa7021e
+
+	measure 'CAGR 2014-2023' = VAR Sales2014 = CALCULATE ( [Total EV Sales], REMOVEFILTERS ( Dim_Date ), Dim_Date[Year] = 2014 ) VAR Sales2023 = CALCULATE ( [Total EV Sales], REMOVEFILTERS ( Dim_Date ), Dim_Date[Year] = 2023 ) RETURN IF ( Sales2014 > 0 && Sales2023 > 0, POWER ( DIVIDE ( Sales2023, Sales2014 ), 1 / 9 ) - 1 )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 03 Time & Growth
+		lineageTag: 8d726270-4b23-5347-a7c9-08e8b44fbc93
+
+	measure 'MoM Growth %' = VAR PriorMonth = CALCULATE ( [Total EV Sales], DATEADD ( Dim_Date[Date], -1, MONTH ) ) RETURN DIVIDE ( [Total EV Sales] - PriorMonth, PriorMonth )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 03 Time & Growth
+		lineageTag: 612b04ae-a2ee-5c55-9b73-4257acf296d0
+
+	measure 'Rolling 12M EV Sales' = CALCULATE ( [Total EV Sales], DATESINPERIOD ( Dim_Date[Date], MAX ( Fact_EV_Sales[Date] ), -12, MONTH ) )
+		formatString: #,##0
+		displayFolder: 03 Time & Growth
+		lineageTag: bf935e20-c379-5856-9a48-6b8a3dfa4a79
+
+	measure 'Sales Contribution Percentage' = DIVIDE ( [Total EV Sales], CALCULATE ( [Total EV Sales], ALLSELECTED ( Fact_EV_Sales ) ) )
+		formatString: 0.00%
+		displayFolder: 04 Share & Ranking
+		lineageTag: 3ed157b0-fcec-545e-bf16-fdd9ccef1122
+
+	measure 'Category Share %' = DIVIDE ( [Total EV Sales], CALCULATE ( [Total EV Sales], ALLSELECTED ( Dim_Vehicle ) ) )
+		formatString: 0.00%
+		displayFolder: 04 Share & Ranking
+		lineageTag: 2fdee0a9-e4f9-5bd1-9138-f56e400cf5ae
+
+	measure 'State Share %' = DIVIDE ( [Total EV Sales], CALCULATE ( [Total EV Sales], ALLSELECTED ( Dim_Geography ) ) )
+		formatString: 0.00%
+		displayFolder: 04 Share & Ranking
+		lineageTag: a5270344-6fc7-5a89-98dc-0b2c55a3af38
+
+	measure 'State Rank' = IF ( HASONEVALUE ( Dim_Geography[State_Display_Name] ), RANKX ( ALLSELECTED ( Dim_Geography[State_Display_Name] ), [Total EV Sales], , DESC, DENSE ) )
+		formatString: 0
+		displayFolder: 04 Share & Ranking
+		lineageTag: a9f25b25-95d5-5146-aace-c7c5b883a51c
+
+	measure 'Top 5 States Share %' = VAR Top5Sales = SUMX ( TOPN ( 5, ALLSELECTED ( Dim_Geography[State_Display_Name] ), [Total EV Sales], DESC ), [Total EV Sales] ) RETURN DIVIDE ( Top5Sales, CALCULATE ( [Total EV Sales], ALLSELECTED ( Dim_Geography ) ) )
+		formatString: 0.0%
+		displayFolder: 04 Share & Ranking
+		lineageTag: 0c87c3e6-b96b-5ac3-a2a6-07f5637683de
+
+	measure 'Leading State Label' = VAR TopState = TOPN ( 1, ALLSELECTED ( Dim_Geography[State_Display_Name] ), [Total EV Sales], DESC ) RETURN COALESCE ( MAXX ( TopState, Dim_Geography[State_Display_Name] ), "—" )
+		displayFolder: 05 Dynamic UI
+		lineageTag: 6fb9ec2f-3c63-57a0-945b-0c58aae23f83
+
+	measure 'Leading Category Label' = VAR TopCat = TOPN ( 1, ALLSELECTED ( Dim_Vehicle[Vehicle_Category] ), [Total EV Sales], DESC ) RETURN COALESCE ( MAXX ( TopCat, Dim_Vehicle[Vehicle_Category] ), "—" )
+		displayFolder: 05 Dynamic UI
+		lineageTag: 5c489286-4a26-520b-ac02-13d30d097b79
+
+	measure 'Jan YoY Color' = IF ( [January YoY Growth] >= 0, "#14B8A6", "#F43F5E" )
+		displayFolder: 05 Dynamic UI
+		lineageTag: cf451a5d-5b84-560e-ae68-c0d9af5f63e4
+
+	measure 'Period Subtitle' = "Complete Years: 2014–2023 (120 mo)  |  Partial Period: Jan 2024 shown separately  |  Source: Cleaned CSV (96,845 rows)"
+		displayFolder: 05 Dynamic UI
+		lineageTag: b61aa7c9-bf3b-5cff-a0c8-5dfec43e0b67
+
+	measure 'Partial 2024 Notice' = "Jan 2024 only (1 of 12 months) — excluded from annual totals & full-year YoY"
+		displayFolder: 05 Dynamic UI
+		lineageTag: 6e1e1deb-ab41-54b7-985c-3ab3dc541a2d
+
+	column Placeholder
+		dataType: string
+		isHidden
+		lineageTag: 80fcea5e-f524-5fae-a389-d67f18aa96d7
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+	partition _Measures = m
+		mode: import
+		source =
+			let
+				Source = #table(type table [Placeholder = text], {})
+			in
+				Source

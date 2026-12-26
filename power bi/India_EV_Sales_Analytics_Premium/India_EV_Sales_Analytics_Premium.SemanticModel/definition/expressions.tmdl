@@ -1,0 +1,85 @@
+expression p_SourceMode = "CSV" meta [IsParameterQuery=true, List={"CSV", "MySQL"}, DefaultValue="CSV", Type="Text", IsParameterQueryRequired=true]
+	lineageTag: eb6d6bd6-5f21-57b8-852d-89a79749645d
+	annotation PBI_NavigationStepName = Navigation
+	annotation PBI_ResultType = Text
+
+expression p_CsvFilePath = "C:\Dell\Automated-Data-Analytics-Pipeline\Data\processed\india_ev_sales_cleaned.csv" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 884817f9-6dc7-5f32-a529-b2c32c2a5348
+	annotation PBI_NavigationStepName = Navigation
+	annotation PBI_ResultType = Text
+
+expression p_MySqlServer = "127.0.0.1:3306" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 2968c987-c49c-5f68-b481-1c7c4ae75fd1
+	annotation PBI_NavigationStepName = Navigation
+	annotation PBI_ResultType = Text
+
+expression p_MySqlDatabase = "ev_analytics" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 2a9311f5-440e-523b-902a-14a8ad143cd4
+	annotation PBI_NavigationStepName = Navigation
+	annotation PBI_ResultType = Text
+
+expression stg_ev_sales =
+		let
+		    Source =
+		        if Text.Upper(p_SourceMode) = "MYSQL" then
+		            let
+		                MySqlConn = MySQL.Database(p_MySqlServer, p_MySqlDatabase, [ReturnSingleDatabase=true]),
+		                EvTable   = MySqlConn{[Schema=p_MySqlDatabase, Item="ev_sales"]}[Data]
+		            in
+		                EvTable
+		        else
+		            let
+		                CsvRaw      = Csv.Document(
+		                    File.Contents(p_CsvFilePath),
+		                    [Delimiter=",", Columns=9, Encoding=65001, QuoteStyle=QuoteStyle.None]
+		                ),
+		                PromotedHdr = Table.PromoteHeaders(CsvRaw, [PromoteAllScalars=true])
+		            in
+		                PromotedHdr,
+
+		    StandardColumns = Table.SelectColumns(
+		        Source,
+		        {
+		            "Year",
+		            "Month",
+		            "Date",
+		            "Vehicle_Class",
+		            "Vehicle_Category",
+		            "Vehicle_Type",
+		            "State",
+		            "EV_Sales_Quantity",
+		            "Month_Number"
+		        }
+		    ),
+
+		    TrimmedText = Table.TransformColumns(
+		        StandardColumns,
+		        {
+		            {"Month",            each Text.Lower(Text.Trim(Text.From(_))), type text},
+		            {"Vehicle_Class",    each Text.Trim(Text.From(_)), type text},
+		            {"Vehicle_Category", each Text.Trim(Text.From(_)), type text},
+		            {"Vehicle_Type",     each Text.Trim(Text.From(_)), type text},
+		            {"State",            each Text.Trim(Text.From(_)), type text}
+		        }
+		    ),
+
+		    TypedTable = Table.TransformColumnTypes(
+		        TrimmedText,
+		        {
+		            {"Year",              Int64.Type},
+		            {"Month",             type text},
+		            {"Date",              type date},
+		            {"Vehicle_Class",     type text},
+		            {"Vehicle_Category",  type text},
+		            {"Vehicle_Type",      type text},
+		            {"State",             type text},
+		            {"EV_Sales_Quantity", Int64.Type},
+		            {"Month_Number",      Int64.Type}
+		        },
+		        "en-US"
+		    )
+		in
+		    TypedTable
+	lineageTag: c4a62a86-4bdb-5cce-97da-0c170cb93f57
+	annotation PBI_NavigationStepName = Navigation
+	annotation PBI_ResultType = Table

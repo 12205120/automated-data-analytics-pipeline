@@ -1,0 +1,180 @@
+table Dim_Vehicle
+	lineageTag: 7bd70f13-6cd4-5cb8-9d1b-8a09a7ce1b99
+
+	column Vehicle_Key
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: 11582db6-34d9-5beb-8e3c-ff3759d7a530
+		summarizeBy: none
+		sourceColumn: Vehicle_Key
+
+	column Vehicle_Category
+		dataType: string
+		lineageTag: 0af51e89-271f-5fb0-9a52-95091526da2a
+		summarizeBy: none
+		sourceColumn: Vehicle_Category
+		sortByColumn: Category_Sort_Order
+
+	column Category_Sort_Order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 46c7617d-00a6-5813-8ec2-8c8a9dd488b6
+		summarizeBy: none
+		sourceColumn: Category_Sort_Order
+
+	column Vehicle_Type_Raw
+		dataType: string
+		isHidden
+		lineageTag: eb9a0d0f-c384-5656-b929-8b6fae34ec55
+		summarizeBy: none
+		sourceColumn: Vehicle_Type_Raw
+
+	column Vehicle_Type_Display
+		dataType: string
+		lineageTag: 961f951c-d850-59a2-960a-6af90d535fa8
+		summarizeBy: none
+		sourceColumn: Vehicle_Type_Display
+
+	column Vehicle_Class_Raw
+		dataType: string
+		isHidden
+		lineageTag: af11122c-4c07-59a5-9bf0-ec7b89d3818d
+		summarizeBy: none
+		sourceColumn: Vehicle_Class_Raw
+
+	column Vehicle_Class_Display
+		dataType: string
+		lineageTag: 46f63771-2d7c-5ac0-ad3c-925f4328cb61
+		summarizeBy: none
+		sourceColumn: Vehicle_Class_Display
+
+	column Is_Core_Category
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: b53bd56d-cb27-5f60-ba21-ec955d4b5769
+		summarizeBy: none
+		sourceColumn: Is_Core_Category
+
+	column Has_Ever_Sold
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: bfb73973-4508-50ec-8afe-e7b688876af9
+		summarizeBy: none
+		sourceColumn: Has_Ever_Sold
+
+	hierarchy 'Vehicle Hierarchy'
+		lineageTag: 07568623-95fb-5ec0-aba5-fff8fb04eddb
+
+		level 'Vehicle Category'
+			lineageTag: ffa1394f-0d4b-5419-b201-6a2b1793d7a2
+			column: Vehicle_Category
+
+		level 'Vehicle Type'
+			lineageTag: c219d7ba-960a-5bc3-b59d-b3aab959a5aa
+			column: Vehicle_Type_Display
+
+		level 'Vehicle Class'
+			lineageTag: 5a46b543-8409-5578-b83b-a3d94425afc5
+			column: Vehicle_Class_Display
+
+	partition Dim_Vehicle = m
+		mode: import
+		source =
+			let
+			    Source     = stg_ev_sales,
+			    Grouped    = Table.Group(
+			        Source,
+			        {"Vehicle_Category", "Vehicle_Type", "Vehicle_Class"},
+			        {{"Lifetime_EV_Sales", each List.Sum([EV_Sales_Quantity]), Int64.Type}}
+			    ),
+			    Sorted     = Table.Sort(
+			        Grouped,
+			        {
+			            {"Vehicle_Category", Order.Ascending},
+			            {"Vehicle_Type", Order.Ascending},
+			            {"Vehicle_Class", Order.Ascending}
+			        }
+			    ),
+			    RenamedRaw = Table.RenameColumns(
+			        Sorted,
+			        {
+			            {"Vehicle_Type",  "Vehicle_Type_Raw"},
+			            {"Vehicle_Class", "Vehicle_Class_Raw"}
+			        }
+			    ),
+			    AddKey     = Table.AddIndexColumn(RenamedRaw, "Vehicle_Key", 1, 1, Int64.Type),
+
+			    AddTypeDisplay = Table.AddColumn(
+			        AddKey,
+			        "Vehicle_Type_Display",
+			        each Text.Proper(Text.Replace([Vehicle_Type_Raw], "_", " ")),
+			        type text
+			    ),
+
+			    AddClassDisplay = Table.AddColumn(
+			        AddTypeDisplay,
+			        "Vehicle_Class_Display",
+			        each
+			            let
+			                raw = [Vehicle_Class_Raw],
+			                fixed =
+			                    if raw = "snorked ladders" then "Snorkel Ladders"
+			                    else if raw = "e-rickshaw(p)" then "E-Rickshaw (Passenger)"
+			                    else if raw = "e-rickshaw with cart (g)" then "E-Rickshaw with Cart (Goods)"
+			                    else if raw = "m-cycle/scooter" then "M-Cycle / Scooter"
+			                    else if raw = "m-cycle/scooter-with side car" then "M-Cycle / Scooter (Side Car)"
+			                    else if raw = "motor cycle/scooter-sidecar(t)" then "Motorcycle / Scooter Sidecar (T)"
+			                    else if raw = "tractor-trolley(commercial)" then "Tractor-Trolley (Commercial)"
+			                    else if raw = "excavator (nt)" then "Excavator (Non-Transport)"
+			                    else Text.Proper(Text.Replace(raw, " / ", "/"))
+			            in
+			                fixed,
+			        type text
+			    ),
+
+			    AddIsCore = Table.AddColumn(
+			        AddClassDisplay,
+			        "Is_Core_Category",
+			        each [Vehicle_Category] <> "Others",
+			        type logical
+			    ),
+
+			    AddHasSold = Table.AddColumn(
+			        AddIsCore,
+			        "Has_Ever_Sold",
+			        each [Lifetime_EV_Sales] > 0,
+			        type logical
+			    ),
+
+			    AddCatSort = Table.AddColumn(
+			        AddHasSold,
+			        "Category_Sort_Order",
+			        each
+			            if [Vehicle_Category] = "2-Wheelers" then 1
+			            else if [Vehicle_Category] = "3-Wheelers" then 2
+			            else if [Vehicle_Category] = "4-Wheelers" then 3
+			            else if [Vehicle_Category] = "Bus" then 4
+			            else 5,
+			        Int64.Type
+			    ),
+
+			    RemovedTemp = Table.RemoveColumns(AddCatSort, {"Lifetime_EV_Sales"}),
+			    Reordered   = Table.ReorderColumns(
+			        RemovedTemp,
+			        {
+			            "Vehicle_Key",
+			            "Vehicle_Category",
+			            "Category_Sort_Order",
+			            "Vehicle_Type_Raw",
+			            "Vehicle_Type_Display",
+			            "Vehicle_Class_Raw",
+			            "Vehicle_Class_Display",
+			            "Is_Core_Category",
+			            "Has_Ever_Sold"
+			        }
+			    )
+			in
+			    Reordered

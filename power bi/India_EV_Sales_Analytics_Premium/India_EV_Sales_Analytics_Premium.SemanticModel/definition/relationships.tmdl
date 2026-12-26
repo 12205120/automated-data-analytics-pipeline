@@ -1,0 +1,11 @@
+relationship b4f878fe-169d-571c-8242-d32e19d859a6
+	fromColumn: Fact_EV_Sales.Date
+	toColumn: Dim_Date.Date
+
+relationship bbf2ad21-544d-5202-afa0-03b0b646c71d
+	fromColumn: Fact_EV_Sales.State_Key
+	toColumn: Dim_Geography.State_Key
+
+relationship bf12bec6-9dec-553f-9877-7e22e7c130e9
+	fromColumn: Fact_EV_Sales.Vehicle_Key
+	toColumn: Dim_Vehicle.Vehicle_Key
