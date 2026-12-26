@@ -15,14 +15,26 @@ An end-to-end **data analytics, ETL, SQL, and Business Intelligence portfolio pr
 
 ## Dashboard Preview (4-Page Dark-Theme Power BI Design)
 
-> **Screenshots Note:** Genuine desktop screenshots are not yet committed because this environment cannot capture native Windows Power BI Desktop UI windows (no mock or generated images are used). Open [`power bi/India_EV_Sales_Analytics_Premium/India_EV_Sales_Analytics_Premium.pbip`](power%20bi/India_EV_Sales_Analytics_Premium/India_EV_Sales_Analytics_Premium.pbip) in Power BI Desktop to view all four `1280 × 720` dark-navy pages interactively, or follow [`docs/dashboard_guide.md`](docs/dashboard_guide.md) to export genuine PNGs.
+Genuine `16:9` screenshots captured directly from Power BI Desktop (`1380 × 776`, no mockups, slicers set to **All**):
+
+### 1. India EV Market Overview
+![India EV Market Overview](screenshots/linkedin/01-india-ev-market-overview.png)
+
+### 2. Growth & Market Trends
+![Growth & Market Trends](screenshots/linkedin/02-growth-and-market-trends.png)
+
+### 3. Geographic Intelligence
+![Geographic Intelligence](screenshots/linkedin/03-geographic-intelligence.png)
+
+### 4. Vehicle Intelligence
+![Vehicle Intelligence](screenshots/linkedin/04-vehicle-intelligence.png)
 
 | # | Page | Purpose & Key Components |
 | :-: | :--- | :--- |
 | **1** | **India EV Market Overview** | 5 KPI cards (with separate Jan 2024 callout), Annual Sales & YoY % combo (`2014–2023`), Category Mix Donut, Top 8 States Bar, Annual Category Stacked Column (`columnChart`). |
-| **2** | **Geographic Intelligence** | 4 KPI cards, **Offline India Shape Map** (`36`-state TopoJSON, zero external API calls / no Azure Maps tenant restriction), Top 10 States Bar, 100% Category Mix Bar, State Performance Scorecard. |
-| **3** | **Vehicle Intelligence** | 4 KPI cards, Sales Composition Treemap (`Category → Vehicle Type`), Vehicle Type Bar, Annual Category Share (`2014–2023`), 73-Class Detail Table. |
-| **4** | **Growth & Market Trends** | 4 KPI cards (`CAGR 2014–2023`, `Peak Single Record`, `Jan 2024`, `Jan YoY %`), Full-Year Combo (`2014–2023`), Jan 2023 vs Jan 2024 Bar by Category, Monthly Matrix (`2014–2024`), Monthly Trajectory (`2020–2024`), Data Coverage Notes. |
+| **2** | **Growth & Market Trends** | 4 KPI cards (`CAGR 2014–2023`, `Peak Single Record`, `Jan 2024`, `Jan YoY %`), Full-Year Combo (`2014–2023`), Jan 2023 vs Jan 2024 Bar by Category, Monthly Matrix (`2014–2024`), Monthly Trajectory (`2020–2024`), Data Coverage Notes. |
+| **3** | **Geographic Intelligence** | 4 KPI cards, **Offline India Shape Map** (`36`-state TopoJSON, zero external API calls / no Azure Maps tenant restriction), Top 10 States Bar, 100% Category Mix Bar, State Performance Scorecard. |
+| **4** | **Vehicle Intelligence** | 4 KPI cards, Sales Composition Treemap (`Category → Vehicle Type`), Vehicle Type Bar, Annual Category Share (`2014–2023`), 73-Class Detail Table. |
 
 ---
 
