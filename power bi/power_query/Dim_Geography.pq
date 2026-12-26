@@ -69,9 +69,9 @@ let
         AddDisplayName,
         "State_Map_Name",
         each
-            if [State_Raw] = "DNH and DD" then "Dadra and Nagar Haveli and Daman and Diu, India"
-            else if [State_Raw] = "Andaman & Nicobar Island" then "Andaman and Nicobar Islands, India"
-            else [State_Raw] & ", India",
+            if [State_Raw] = "DNH and DD" then "Dadra and Nagar Haveli and Daman and Diu"
+            else if [State_Raw] = "Andaman & Nicobar Island" then "Andaman and Nicobar Islands"
+            else [State_Raw],
         type text
     ),
 

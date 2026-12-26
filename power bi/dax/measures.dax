@@ -238,12 +238,13 @@ DIVIDE (
     )
 )
 
-// Format: 0 | Dense state rank descending by Total EV Sales
+// Format: 0 | Dense state rank descending by Total EV Sales (works on State_Display_Name & State_Map_Name)
 State Rank =
 IF (
-    HASONEVALUE ( Dim_Geography[State_Display_Name] ),
+    HASONEVALUE ( Dim_Geography[State_Display_Name] )
+        || HASONEVALUE ( Dim_Geography[State_Map_Name] ),
     RANKX (
-        ALLSELECTED ( Dim_Geography[State_Display_Name] ),
+        ALLSELECTED ( Dim_Geography ),
         [Total EV Sales],
         ,
         DESC,

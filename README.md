@@ -1,134 +1,168 @@
-# Automated Data Analytics Pipeline — India EV Sales (2014–Jan 2024)
+# Automated Data Analytics Pipeline — India EV Sales Analytics (2014–Jan 2024)
 
 <p>
-  <img src="https://img.shields.io/badge/Python-0D1629?style=flat-square&logo=python&logoColor=38BDF8" alt="Python" />
-  <img src="https://img.shields.io/badge/MySQL-0D1629?style=flat-square&logo=mysql&logoColor=3B82F6" alt="MySQL" />
-  <img src="https://img.shields.io/badge/Power%20BI-0D1629?style=flat-square&logo=chartdotjs&logoColor=14B8A6" alt="Power BI" />
+  <img src="https://img.shields.io/badge/Python-3.12%2B-0D1629?style=flat-square&logo=python&logoColor=38BDF8" alt="Python" />
+  <img src="https://img.shields.io/badge/Pandas%20%26%20NumPy-ETL-0D1629?style=flat-square&logo=pandas&logoColor=38BDF8" alt="Pandas & NumPy" />
+  <img src="https://img.shields.io/badge/MySQL-8.0-0D1629?style=flat-square&logo=mysql&logoColor=3B82F6" alt="MySQL" />
+  <img src="https://img.shields.io/badge/Power%20BI-PBIP%20%7C%20TMDL%20%7C%20PBIR-0D1629?style=flat-square&logo=chartdotjs&logoColor=14B8A6" alt="Power BI" />
 </p>
 
-## Project Overview
+An end-to-end **data analytics, ETL, SQL, and Business Intelligence portfolio project** analyzing **96,845 Indian electric vehicle (EV) sales records** (**3,593,811 units**) across **34 States/UTs** and **73 vehicle classes** from **January 2014 through January 2024**.
 
-An end-to-end **data analytics and ETL pipeline** analysing **India's electric vehicle (EV) sales from January 2014 through January 2024**. The pipeline extracts raw CSV records, runs profiling and validation checks with Python and Pandas, loads the cleaned dataset transactionally into **MySQL** via SQLAlchemy/PyMySQL, executes **8 analytical SQL queries**, and powers a **4-page dark-theme Power BI Star Schema dashboard**.
+> **Time-Coverage Transparency:** Complete calendar years cover **2014–2023** (`120` full months, **`3,450,629` units**). **2024 contains January only** (`860` rows, **`143,182` units**). Annual trend charts and full-year YoY exclude partial 2024; January 2024 is compared like-for-like against January 2023 (`102,839` → `143,182`, **`+39.23%`**).
 
-> **Important Time-Coverage Note:** Full calendar years span **2014–2023** (12 months each; **3,450,629** total sales). **2024 contains January only** (860 rows; **143,182** sales). Annual trend visuals and YoY growth exclude partial 2024; January 2024 is compared like-for-like against January 2023 (**102,839** → **143,182**, **+39.23%**).
+---
 
-## Architecture & Pipeline Workflow
+## Dashboard Preview (4-Page Dark-Theme Power BI Design)
+
+> **Screenshots Note:** Genuine desktop screenshots are not yet committed because this environment cannot capture native Windows Power BI Desktop UI windows (no mock or generated images are used). Open [`power bi/India_EV_Sales_Analytics_Premium/India_EV_Sales_Analytics_Premium.pbip`](power%20bi/India_EV_Sales_Analytics_Premium/India_EV_Sales_Analytics_Premium.pbip) in Power BI Desktop to view all four `1280 × 720` dark-navy pages interactively, or follow [`docs/dashboard_guide.md`](docs/dashboard_guide.md) to export genuine PNGs.
+
+| # | Page | Purpose & Key Components |
+| :-: | :--- | :--- |
+| **1** | **India EV Market Overview** | 5 KPI cards (with separate Jan 2024 callout), Annual Sales & YoY % combo (`2014–2023`), Category Mix Donut, Top 8 States Bar, Annual Category Stacked Column (`columnChart`). |
+| **2** | **Geographic Intelligence** | 4 KPI cards, **Offline India Shape Map** (`36`-state TopoJSON, zero external API calls / no Azure Maps tenant restriction), Top 10 States Bar, 100% Category Mix Bar, State Performance Scorecard. |
+| **3** | **Vehicle Intelligence** | 4 KPI cards, Sales Composition Treemap (`Category → Vehicle Type`), Vehicle Type Bar, Annual Category Share (`2014–2023`), 73-Class Detail Table. |
+| **4** | **Growth & Market Trends** | 4 KPI cards (`CAGR 2014–2023`, `Peak Single Record`, `Jan 2024`, `Jan YoY %`), Full-Year Combo (`2014–2023`), Jan 2023 vs Jan 2024 Bar by Category, Monthly Matrix (`2014–2024`), Monthly Trajectory (`2020–2024`), Data Coverage Notes. |
+
+---
+
+## Architecture
 
 ```mermaid
 flowchart LR
-    A[Raw CSV<br/>india_ev_sales.csv<br/>96,845 rows] --> B[Inspect & Profile<br/>inspect_data.py<br/>profile_data.py]
-    B --> C[Transform & Validate<br/>etl_pipeline.py / clean_data.py<br/>types, dates, checks]
-    C --> D[Processed CSV<br/>india_ev_sales_cleaned.csv]
-    C --> E[(MySQL<br/>ev_analytics.ev_sales<br/>chunked transaction)]
-    C --> L[Audit Log<br/>logs/pipeline.log]
-    E --> F[SQL Analytics<br/>create_tables.sql &<br/>analysis_queries.sql]
-    D --> G[Power BI Star Schema<br/>India_EV_Sales_Analytics_Premium.pbix<br/>CSV now / MySQL-ready]
-    E -. future switch .-> G
-    D --> V[Reconciliation<br/>src/validate_metrics.py]
+    A["Raw CSV<br/>india_ev_sales.csv<br/>96,845 rows"] --> B["Python QA & ETL<br/>inspect / profile / clean<br/>etl_pipeline.py"]
+    B --> C["Cleaned CSV<br/>india_ev_sales_cleaned.csv<br/>9 cols | ISO dates"]
+    B --> D[("MySQL<br/>ev_analytics.ev_sales<br/>non-destructive DDL")]
+    C --> E["Power Query Staging<br/>p_SourceMode = CSV | MySQL"]
+    D -. "1-parameter switch" .-> E
+    E --> F["Star Schema (TMDL)<br/>Fact + 3 Dims + 34 DAX"]
+    F --> G["PBIR Report<br/>4 Pages | 1280×720<br/>Offline Shape Map"]
+    C --> H["CI & Reconciliation<br/>tests/test_pipeline.py<br/>src/validate_metrics.py"]
 ```
 
-## Module & Asset Breakdown
+---
 
-| Path | Purpose |
-| :--- | :--- |
-| `src/inspect_data.py` | Displays first 5 rows, shape, columns, `df.info()`, missing values, and exact duplicate count. |
-| `src/profile_data.py` | Runs **10 data quality checks**: invalid dates (`%d-%m-%Y`), year-vs-date mismatches, year range, unique months, state count, vehicle categories/types, sales summary stats, negative count, and zero count. |
-| `src/clean_data.py` | Trims whitespace, converts numeric & datetime types, standardises month names to `Month_Number`, and writes `Data/processed/india_ev_sales_cleaned.csv`. |
-| `src/load_to_mysql.py` | Prompts securely for MySQL root password (`getpass`), verifies connectivity, guards against duplicate loads, and loads records into MySQL. |
-| `src/etl_pipeline.py` | Consolidated end-to-end runner with validation, sorting, CSV export, `logs/pipeline.log` logging, and transactional MySQL loading (`chunksize=1000`, `method="multi"`). |
-| `src/validate_metrics.py` | Read-only Python reconciliation script calculating exact expected values for every Power BI DAX measure. |
-| `sql/create_tables.sql` | Non-destructive MySQL DDL (`ev_sales` table with PK `(Date, State, Vehicle_Class)`, checks, indexes) plus optional views (`vw_ev_sales_complete_years`, `vw_ev_sales_jan_yoy`). |
-| `sql/analysis_queries.sql` | 8 analytical queries: KPI summary, yearly sales, monthly trend, state ranking, category totals, type totals, year-by-category trends, and zero- vs. positive-sales counts. |
-| `power bi/India_EV_Sales_Analytics.pbix` | Original baseline PBIX (preserved untouched as backup). |
-| `power bi/India_EV_Sales_Analytics_Premium.pbix` | Working copy reserved for the dark-theme Star Schema redesign authored in Power BI Desktop. |
-| `power bi/theme/india_ev_dark_theme.json` | Custom dark navy (`#070D19`), electric blue (`#38BDF8`), and teal (`#14B8A6`) Power BI theme. |
-| `power bi/power_query/*.pq` | Parameterized Power Query M scripts (`CSV` default, 1-parameter switch to `MySQL`) for Star Schema (`Fact_EV_Sales`, `Dim_Date`, `Dim_Geography`, `Dim_Vehicle`). |
-| `power bi/dax/measures.dax` | Organized DAX measure library including safe full-year YoY and like-for-like January YoY comparison. |
-| `power bi/backgrounds/*.svg` | Four `1920×1080` dark-theme canvas backgrounds for consistent grid layout and left navigation rail. |
-| `power bi/docs/` | `DATA_MODEL_SPEC.md`, `BUILD_GUIDE.md`, and `VALIDATION_CHECKLIST.md`. |
+## Key Verified Findings *(Descriptive Analysis Only)*
 
-## Dataset Summary (Verified)
+| Metric | Verified Value | Notes |
+| :--- | :---: | :--- |
+| **Total EV Sales** | **`3,593,811`** | `2014-01` – `2024-01` (`121` months) |
+| **Complete Years (2014–2023)** | **`3,450,629`** | `10` full years (`2023` peak: `1,525,179`, `+48.84%` YoY) |
+| **CAGR (2014–2023)** | **`+104.94%`** | `9` complete annual intervals (`2,392` → `1,525,179`) |
+| **Jan 2024 vs Jan 2023** | **`143,182` vs `102,839`** | **`+40,343` units (`+39.23%`)** like-for-like |
+| **2-Wheelers & 3-Wheelers** | **`50.31%` & `45.09%`** | **`95.40%`** combined (`4W`: `4.17%`, `Others`: `0.24%`, `Bus`: `0.20%`) |
+| **Top 5 States Share** | **`54.15%`** | UP (`20.37%`), MH (`11.17%`), KA (`8.78%`), DL (`7.47%`), RJ (`6.36%`) |
+| **Zero-Sales Sparsity** | **`82,783` (`85.48%`)** | Active rows: `14,062` (avg **`255.57`** vs zero-diluted `37.11`) |
+| **Active Vehicle Classes** | **`46 / 73`** | `27` classes recorded zero total sales across the entire period |
+| **Peak / Lowest Month** | **`May 2023` / `Jun 2014`** | `158,131` units / `149` units |
 
-| Attribute | Details |
-| :--- | :--- |
-| Total records | **96,845** (natural grain: `Date`, `State`, `Vehicle_Class`) |
-| Total EV sales | **3,593,811** (2014–2023: **3,450,629** · Jan 2024: **143,182**) |
-| Analysis period | `2014-01-01` – `2024-01-01` (121 months; **2024 is Jan only**) |
-| Geography | **34** States/UTs (`Telangana` and `Lakshadweep` absent from source; `Ladakh` missing `2020-05`, `Puducherry` missing `2020-04`) |
-| Vehicle hierarchy | **5** Categories → **12** Types → **73** Classes (**46** active, **27** zero-sales-only) |
-| Data quality | Zero missing values, zero exact or business-key duplicates, zero negatives; **82,783** zero-sales rows (**85.48%**) retained |
+*(Comparing partial January 2024 against full-year 2023 would falsely show `-90.61%`. See [`docs/academic_report.md`](docs/academic_report.md) for full methodology and interpretation caveats.)*
 
-## Dashboard Pages (Premium Redesign)
+---
 
-1. **India EV Market Overview** — Executive KPIs, full-year trend (2014–2023), separate Jan 2024 callout, category mix, and top states.
-2. **Geographic Intelligence** — India map (`State_Map_Name` + Sales bubble size), Top/Bottom states, category mix by state, and performance matrix.
-3. **Vehicle Intelligence** — Category → Type → Class decomposition/treemap, `Vehicle_Type` bars, annual share stack, and active/core class matrix.
-4. **Growth & Market Trends** — CAGR (2014–2023), full-year YoY combo chart, like-for-like Jan 2023 vs Jan 2024 comparison, seasonality heatmap, and data-quality panel.
+## Technology Stack
 
-## Technologies Used
+- **Data Engineering & QA:** Python, Pandas, NumPy, `unittest`, `logging`, `pathlib`, `getpass`
+- **Database & SQL:** MySQL 8.0, SQLAlchemy, PyMySQL, Analytical SQL & Views
+- **Business Intelligence:** Power BI Desktop, **PBIP / PBIR / TMDL**, Power Query M, DAX, Custom Dark JSON Theme, SVG Canvases, Offline TopoJSON `shapeMap`
+- **Tooling & CI:** Git, GitHub, GitHub Actions (`.github/workflows/ci.yml`)
 
-- **Language:** Python
-- **Data Processing:** Pandas, NumPy, OpenPyXL
-- **Database & ORM:** MySQL, SQL, SQLAlchemy, PyMySQL
-- **Visualisation:** Power BI (Star Schema, DAX, Power Query M, Custom JSON Theme, SVG Backgrounds)
-- **Tooling:** Git, GitHub, Python `logging`, `getpass`, `pathlib`
+---
 
-## Project Structure
+## Repository Structure
 
 ```text
-Automated-Data-Analytics-Pipeline/
+automated-data-analytics-pipeline/
+├── .github/workflows/
+│   └── ci.yml                              # Python compile, unittest & reconciliation CI
 ├── Data/
-│   ├── raw/
-│   │   └── india_ev_sales.csv
-│   └── processed/
-│       └── india_ev_sales_cleaned.csv
-├── logs/
-│   └── pipeline.log
-├── Notebooks/
+│   ├── raw/india_ev_sales.csv              # 96,845 raw records (8 columns)
+│   └── processed/india_ev_sales_cleaned.csv# 96,845 cleaned records (9 columns)
+├── docs/
+│   ├── academic_report.md                  # Master's academic write-up
+│   ├── dashboard_guide.md                  # Opening, parameters, screenshots & map notes
+│   ├── data_dictionary.md                  # CSV, Star Schema & DAX definitions
+│   ├── data_quality_report.md              # Profiling checks, sparsity & gaps
+│   ├── methodology.md                      # ETL, time-basis & reconciliation methods
+│   ├── project_architecture.md             # Layer diagram & design decisions
+│   └── validation_report.md                # Live DAX & PBIR validation summary
 ├── power bi/
-│   ├── India_EV_Sales_Analytics.pbix           (untouched backup)
-│   ├── India_EV_Sales_Analytics_Premium.pbix   (working copy for redesign)
-│   ├── backgrounds/                            (4 SVG 1920x1080 canvases)
-│   ├── dax/
-│   │   └── measures.dax
-│   ├── docs/
-│   │   ├── BUILD_GUIDE.md
-│   │   ├── DATA_MODEL_SPEC.md
-│   │   └── VALIDATION_CHECKLIST.md
-│   ├── power_query/                            (parameterized M scripts)
-│   └── theme/
-│       └── india_ev_dark_theme.json
+│   ├── India_EV_Sales_Analytics.pbix       # Original baseline PBIX (untouched backup)
+│   ├── India_EV_Sales_Analytics_Premium/   # Version-controlled PBIP (TMDL + PBIR)
+│   ├── backgrounds/                        # 4 widescreen 1280×720 SVG canvases
+│   ├── dax/measures.dax                    # Organized 34-measure DAX library
+│   ├── docs/                               # Build guide, model spec, checklist & live report
+│   ├── power_query/                        # Parameterized M scripts (CSV / MySQL)
+│   └── theme/india_ev_dark_theme.json      # Dark navy, electric blue & teal JSON theme
 ├── sql/
-│   ├── analysis_queries.sql
-│   └── create_tables.sql
+│   ├── create_tables.sql                   # Non-destructive MySQL DDL + 2 helper views
+│   └── analysis_queries.sql                # 8 analytical SQL queries
 ├── src/
 │   ├── inspect_data.py
 │   ├── profile_data.py
 │   ├── clean_data.py
 │   ├── load_to_mysql.py
 │   ├── etl_pipeline.py
-│   └── validate_metrics.py
+│   └── validate_metrics.py                 # Independent Python KPI reconciliation
+├── tests/
+│   └── test_pipeline.py                    # 11 automated dataset, SQL & PBIR tests
+├── .env.example                            # Placeholder MySQL config template
+├── .gitignore
 ├── requirements.txt
 └── README.md
 ```
 
-## Installation & Execution
+---
 
-1. Create and activate a virtual environment:
-   ```powershell
-   python -m venv .venv
-   .venv\Scripts\Activate.ps1
-   pip install -r requirements.txt
-   ```
-2. Run read-only profiling or metric validation (works from any directory):
-   ```powershell
-   python src/inspect_data.py
-   python src/profile_data.py
-   python src/validate_metrics.py
-   ```
-3. *(Optional)* Initialize MySQL schema non-destructively using `sql/create_tables.sql`, then run `python src/etl_pipeline.py` (when loading into an empty `ev_sales` table).
-4. Open Power BI Desktop and follow `power bi/docs/BUILD_GUIDE.md` to complete `power bi/India_EV_Sales_Analytics_Premium.pbix`.
+## Setup & Execution (Windows)
 
-## Author
+### 1. Python Environment & Automated Validation
+```powershell
+git clone https://github.com/12205120/automated-data-analytics-pipeline.git
+cd automated-data-analytics-pipeline
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+
+# Run automated integrity tests and KPI reconciliation
+python -m unittest discover -s tests -v
+python src/validate_metrics.py
+```
+
+### 2. MySQL Setup (Optional Relational Storage)
+1. Copy `.env.example` to `.env` *(for reference; never commit real credentials)*.
+2. Execute [`sql/create_tables.sql`](sql/create_tables.sql) in MySQL Workbench to create `ev_analytics.ev_sales`, primary key, checks, indexes, and read-only helper views (`vw_ev_sales_complete_years`, `vw_ev_sales_jan_yoy`).
+3. Run `python src/etl_pipeline.py` (prompts securely for your MySQL password via `getpass` and loads transactionally into an empty table).
+4. Run the 8 analytical queries in [`sql/analysis_queries.sql`](sql/analysis_queries.sql).
+
+### 3. Opening the Premium Power BI Project
+1. Open [`power bi/India_EV_Sales_Analytics_Premium/India_EV_Sales_Analytics_Premium.pbip`](power%20bi/India_EV_Sales_Analytics_Premium/India_EV_Sales_Analytics_Premium.pbip) in Power BI Desktop.
+2. If your local folder differs from the default, update **`p_CsvFilePath`** under **Home → Transform data → Edit parameters**.
+3. Click **Home → Refresh**. *(To switch to MySQL later, change `p_SourceMode` to `"MySQL"`.)*
+4. On **Geographic Intelligence**, if Shape Map prompts to confirm the custom map file, select `StaticResources/RegisteredResources/india_states_topo.json`.
+5. Save your local desktop copy via **File → Save As** → `power bi/India_EV_Sales_Analytics_Premium.pbix` *(original `India_EV_Sales_Analytics.pbix` stays untouched)*.
+
+---
+
+## Data Quality & Limitations
+
+- **Zero missing values, zero exact duplicates, zero business-key duplicates, zero negative values** across all `96,845` rows.
+- **`85.48%` zero-sales records (`82,783` rows)** — intentionally retained and distinguished from missing observations.
+- **Absent Geographies:** `Telangana` and `Lakshadweep` are absent from the source dataset (`34` States/UTs present).
+- **Missing Months:** `Ladakh` lacks `2020-05`; `Puducherry` lacks `2020-04`.
+- **Scope:** Descriptive analysis only; no revenue, OEM, ICE baseline/penetration %, or charging-infrastructure fields exist in this dataset.
+- **Not Yet Automated:** MySQL connection config in `src/etl_pipeline.py` currently uses local defaults (`127.0.0.1:3306`, `root`) + `getpass` rather than loading `.env`, and `etl_pipeline.py` halts rather than upserting if `ev_sales` already contains rows.
+
+---
+
+## Documentation Index
+
+- [Project Architecture](docs/project_architecture.md) · [Data Dictionary](docs/data_dictionary.md) · [Methodology](docs/methodology.md)
+- [Data Quality Report](docs/data_quality_report.md) · [Validation Report Summary](docs/validation_report.md) · [Dashboard Guide](docs/dashboard_guide.md)
+- [Master's Academic Report](docs/academic_report.md) · [Live Power BI Reconciliation Log](power%20bi/docs/VALIDATION_REPORT.md)
+
+## Author & Attribution
 
 **Shaik Rameez** — [GitHub @12205120](https://github.com/12205120) · [LinkedIn](https://www.linkedin.com/in/rameez15)
+
+India State/UT TopoJSON boundaries used in the offline Shape Map originate from the open-source repository `udit-001/india-maps-data` (`topojson/india.json`, extracted to 36 state/UT polygons).

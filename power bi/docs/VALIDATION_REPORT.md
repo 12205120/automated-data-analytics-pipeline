@@ -157,3 +157,48 @@
   - `Data/raw/india_ev_sales.csv` (`6,641,219` bytes)
   - `Data/processed/india_ev_sales_cleaned.csv` (`6,859,093` bytes)
   - Nothing published to Power BI Service.
+
+---
+
+## 6. Geographic Intelligence Map Replacement (`azureMap` → Offline `shapeMap`)
+
+**Status:** **PENDING VISUAL VERIFICATION IN DESKTOP** *(Azure Maps visual completely removed; offline Shape Map + verified India TopoJSON configured — live rendered pixels cannot be inspected from Antigravity)*
+
+### Why Azure Maps Was Replaced
+User confirmed Power BI Desktop displayed the organisational tenant policy error:
+> *"Data sent to Azure Maps can be processed outside your tenant's geographic region, compliance boundary, or national cloud instance."*
+
+Rather than attempting to bypass tenant policy, the blocked `azureMap` visual (`a4516a3c36e55d9abe07`) was replaced with Power BI's **100% offline `shapeMap` visual**, sending **zero data to external cloud mapping services**.
+
+### Replacement Implementation
+- **Boundary source:** Verified open-source India States/UTs TopoJSON derived from `udit-001/india-maps-data` (`topojson/india.json`), **states-only extracted** to `StaticResources/RegisteredResources/india_states_topo.json` (`46,283` bytes, `36` geometries, `714` arcs — strips redundant district polygons while preserving exact official `arcs`, `transform`, and `bbox`, including `Ladakh` and `Dadra and Nagar Haveli and Daman and Diu`).
+- **34/34 Exact State/UT Name Match:** Removed `", India"` suffix from `Dim_Geography[State_Map_Name]` (in both `Dim_Geography.pq` and `Dim_Geography.tmdl`, keeping `dataCategory: StateOrProvince`) so all **34** dataset States/UTs match TopoJSON `properties.st_nm` character-for-character (`0` unmatched). `Telangana` and `Lakshadweep` remain neutral dark-slate (`#1E2F4D`) polygons reflecting absence from source CSV.
+- **Visual Bindings:** `Category` = `Dim_Geography[State_Map_Name]` · `Value` = `_Measures[Total EV Sales]` · `Tooltips` = `[State Share %]`, `[State Rank]` (fixed to rank across `ALLSELECTED(Dim_Geography)`), `[January YoY Growth %]`.
+- **Dark Theme & Zero External Calls:** Transparent card frame over `#0F1A2E`, `defaultColor: #1E2F4D` (no-data states), electric blue `#38BDF8` / teal `#14B8A6` theme palette; `india_states_topo.json` registered in `report.json` under `RegisteredResources` (`type: "ShapeMap"`).
+
+### Quick Desktop Verification Steps
+1. **Refresh** inside the reopened `India_EV_Sales_Analytics_Premium.pbip` window (**Home → Refresh** so updated `Dim_Geography[State_Map_Name]` without `", India"` and fixed `[State Rank]` load).
+2. Confirm **no tenant restriction banner** appears and check **Format → Map settings → Fill colors** (set Minimum = `#0F2744`, Maximum = `#14B8A6` if desired for electric blue/teal choropleth intensity; if Shape Map prompts for the custom map file, browse to `StaticResources\RegisteredResources\india_states_topo.json`).
+3. Confirm slicers (`Year`, `Region`, `Vehicle_Category`) update the map, hover tooltips show `State / UT`, `Total EV Sales`, `State Share %`, `State Rank`, and `Jan YoY %`, and Pages 1, 3, and 4 remain unchanged.
+4. Once visually verified, click **File → Save As** → `power bi/India_EV_Sales_Analytics_Premium.pbix` (keeping original `India_EV_Sales_Analytics.pbix` untouched).
+
+---
+
+## 7. Complete Repair & Usability Redesign (`v2` — Native `1280×720`)
+
+**Status:** **STRUCTURALLY VERIFIED — PENDING FINAL DESKTOP VISUAL / SLICER QA & SAVE AS**
+
+| Issue Reported | Root Cause | Fix Applied | Automated Verification |
+| :--- | :--- | :--- | :---: |
+| **`"To see this custom visual: stackedColumnChart"`** | `stackedColumnChart` is NOT a valid built-in Power BI `visualType` (missing from `Fluent2-CY26SU11.json`). | Replaced Page 1 `Annual EV Sales by Category (2014–2023)` with genuine built-in **`columnChart`** (matching backup PBIX). | **PASS** — `0` unknown/custom/forbidden `visualType`s across all `70` visuals. |
+| **Category slicer turning visuals blank** | Global header bar included both `Vehicle_Category` and `Is_Core_Category` (`CORE ONLY`), so selecting `Others` with `CORE ONLY = True` filtered `Dim_Vehicle` to `0` rows. Verified all 5 categories (`2W`, `3W`, `4W`, `Bus`, `Others`) have positive sales in **every year 2014–2024** (`26–34` states each). | Removed the conflicting global `CORE ONLY` slicer from all 4 pages, leaving `YEAR`, `REGION`, and `CATEGORY` cleanly synced across pages (`sync_year`, `sync_region`, `sync_category`). | **PASS** — `3` non-conflicting global slicers per page; `0` broken relationships/measures. |
+| **Tiny/scrollable `1920×1080` dashboard** | `1920×1080` canvas with `9–12pt` fonts scales down to ~66% on standard desktop screens or requires vertical scrolling at 100%. | Rebuilt all **4 pages + 4 SVG backgrounds** at native Power BI widescreen **`1280×720` (`16:9`, `FitToPage`)** with crisp scaled typography (`Title 18pt`, `KPI 18–20pt`, `Charts 10.5–11pt`), `136px` left nav rail, `12px` grid gutters, and balanced full-screen layouts. | **PASS** — `0` overlaps (including the previous `2px` header touch!), `0` out-of-bounds, `0` empty textboxes, `0` missing titles across all `70` visuals. |
+| **Geographic Intelligence map** | Blocked Azure Maps tenant policy. | Retained offline **`shapeMap`** + verified `india_states_topo.json` (`36` states, `34/34` exact match, `46,283` B) with `[State Share %]`, fixed `[State Rank]`, and `[January YoY Growth %]` tooltips. | **PASS** — `0` `azureMap` references remain in report/model definitions. |
+
+### Final Manual Checks Required in Power BI Desktop *(Not Claimed Passed Yet)*
+1. Click **Home → Refresh** in the reopened `India_EV_Sales_Analytics_Premium.pbip` window.
+2. Confirm **zero** `"add custom visual: stackedColumnChart"` error on Page 1.
+3. Click through **`2-Wheelers`, `3-Wheelers`, `4-Wheelers`, `Bus`, `Others`, and Clear** in the `CATEGORY` slicer and confirm charts/KPIs/tables/map update smoothly (with no unexpected blanks).
+4. On **Geographic Intelligence**, confirm the **Shape Map** displays India states (if prompted, select `StaticResources\RegisteredResources\india_states_topo.json` under *Format → Map settings → Map type → Custom map*).
+5. Confirm all 4 pages fit on screen without vertical scrolling, then **File → Save As** → `power bi/India_EV_Sales_Analytics_Premium.pbix`.
+

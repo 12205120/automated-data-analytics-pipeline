@@ -88,6 +88,11 @@
           "name": "page4_trends.svg",
           "path": "page4_trends.svg",
           "type": "Image"
+        },
+        {
+          "name": "india_states_topo.json",
+          "path": "india_states_topo.json",
+          "type": "ShapeMap"
         }
       ]
     }

@@ -136,7 +136,7 @@ table _Measures
 		displayFolder: 04 Share & Ranking
 		lineageTag: a5270344-6fc7-5a89-98dc-0b2c55a3af38
 
-	measure 'State Rank' = IF ( HASONEVALUE ( Dim_Geography[State_Display_Name] ), RANKX ( ALLSELECTED ( Dim_Geography[State_Display_Name] ), [Total EV Sales], , DESC, DENSE ) )
+	measure 'State Rank' = IF ( HASONEVALUE ( Dim_Geography[State_Display_Name] ) || HASONEVALUE ( Dim_Geography[State_Map_Name] ), RANKX ( ALLSELECTED ( Dim_Geography ), [Total EV Sales], , DESC, DENSE ) )
 		formatString: 0
 		displayFolder: 04 Share & Ranking
 		lineageTag: a9f25b25-95d5-5146-aace-c7c5b883a51c
